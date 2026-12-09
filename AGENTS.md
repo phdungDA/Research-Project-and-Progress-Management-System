@@ -132,6 +132,8 @@ Follow this order; finish each step before the next:
   - `int IDENTITY` primary keys; `rowversion` on `Proposal` and `Expense`.
 - Naming: PascalCase for classes and methods; database columns become snake_case automatically (convention in `RpmsDbContext`, so do not call `HasColumnName`); table names are set with `ToTable` exactly as in the SRS (`Proposal`, `Review_Score`).
 - Foreign keys are `RESTRICT` by default; only the children of a DRAFT Call/Proposal and `Review_Score` cascade (list in `RpmsDbContext`).
+- Get the caller from `ICurrentUser` (never `HttpContext`). For lists use `ListQuery` (derive it for module filters, with a validator inheriting `ListQueryRules<T>`) and `ToPagedResultAsync` after ordering and projecting in SQL.
+- Request DTOs are validated by FluentValidation: write an `AbstractValidator<TRequest>` in `Rpms.Application/<Module>`; it is found automatically and runs before the action (400 `ERR_VALIDATION` with per-field `errors`). Do not use DataAnnotations.
 - Do not catch the general `Exception` in services; throw `BusinessRuleException(errorCode, message)`, `ForbiddenException`, `StateTransitionException`, `NotFoundException` and let the `IExceptionHandler` turn them into ProblemDetails.
 - Never log personal data, passwords or tokens.
 
@@ -158,8 +160,8 @@ Every error code is a constant in `Rpms.Domain/ErrorCodes.cs`; no `"ERR_…"` st
 
 - 6 roles: `ROLE_RES`, `ROLE_PI`, `ROLE_REV`, `ROLE_RO`, `ROLE_COM`, `ROLE_ADM`. `ROLE_PI` includes every permission of `ROLE_RES`.
 - Two checks in the API:
-  1. **Role policy** on the controller/action (for example `CanManageCalls`, `CanApproveExpense`).
-  2. **Record-level permission** in the service, through the shared handlers: proposal/project member, PI of the proposal (`is_pi`), assigned Reviewer, committee of the Call (`Call_Committee`).
+  1. **Role policy** on the controller/action: use the constants in `Rpms.Api/Authorization/Policies.cs` (one per row of the SRS 4.4 matrix, for example `Policies.ManageCalls`); `PolicyMatrixTests` compares them with the matrix.
+  2. **Record-level permission** in the service, through `IRecordAccessService` (`Is…Async` returns a bool, `Ensure…Async` throws 403 with the SRS error code): proposal/project member, PI (`is_pi`), assigned Reviewer, committee of the Call. Load the record first (404 when missing), then check. Roles that see "All" (Research Office…) skip the check with `ICurrentUser.IsInRole`.
 - Lists are filtered to the caller's scope (SRS 4.4); never trust filters sent by WPF.
 - Separation of duties: nobody reviews, decides or approves expenses for a proposal/project they are a member of; the Admin only reads business data.
 - WPF hides menus by role only to keep the UI tidy; it never replaces the API checks.
@@ -169,7 +171,7 @@ Every error code is a constant in `Rpms.Domain/ErrorCodes.cs`; no `"ERR_…"` st
 
 Check this list during code review:
 
-- **Status history:** every transition of Call, Proposal, Review, Project, Deliverable, Expense calls `IStatusHistoryService.Record(...)` before the same `SaveChangesAsync`. No transition outside the SRS 2.2 table.
+- **Status history:** every transition of Call, Proposal, Review, Project, Deliverable, Expense calls `IStatusHistoryService.Record(...)` before the same `SaveChangesAsync` (for a new entity, open `db.Database.BeginTransactionAsync`, save, record, save, commit). No transition outside the SRS 2.2 table.
 - **PI (BR-02):** exactly one `is_pi = true` at submission; only accounts with `ROLE_PI` can be the PI.
 - **COI (BR-01):** compare the `faculty_root` of the Reviewer's unit with that of the PI's unit (`EXTERNAL` units compare `org_id` directly); also block proposal members and any `COI_Declaration` from any round.
 - **Assignment (BR-07):** the first assignment of each round sends a list of ≥ 2 Reviewers; create the Reviews and move to `UNDER_REVIEW` in the same transaction; if one reviewer fails, reject the whole list.

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Application.Auth;
 using Rpms.Application.Common;
+using Rpms.Application.History;
 using Rpms.Infrastructure.Identity;
 using Rpms.Infrastructure.Persistence;
 
@@ -45,6 +46,10 @@ public static class DependencyInjection
         services.Configure(configureJwt);
         services.AddScoped<JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<IRecordAccessService, RecordAccessService>();
+        services.AddScoped<IStatusHistoryService, StatusHistoryService>();
         return services;
     }
 }

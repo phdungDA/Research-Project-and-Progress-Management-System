@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Rpms.Domain.Budgets;
 using Rpms.Domain.Calls;
 using Rpms.Domain.Decisions;
@@ -42,6 +43,9 @@ public interface IRpmsDbContext
     DbSet<Budget> Budgets { get; }
     DbSet<Expense> Expenses { get; }
     DbSet<WorkflowStatusHistory> WorkflowStatusHistory { get; }
+
+    /// <summary>Needed for explicit transactions (BeginTransactionAsync), for example when a new entity's id must be recorded in the history.</summary>
+    DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

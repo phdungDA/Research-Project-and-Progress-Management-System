@@ -2,6 +2,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Contracts.Auth;
@@ -42,11 +43,26 @@ public class AuthEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsApiF
     }
 
     [Fact]
-    public async Task Login_with_invalid_body_returns_400()
+    public async Task Login_with_invalid_body_returns_400_err_validation_with_per_field_errors()
     {
         var response = await factory.CreateClient().PostAsJsonAsync(LoginUrl, new { email = "not-an-email", password = "" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal(ErrorCodes.Validation, body.GetProperty("errorCode").GetString());
+        Assert.False(string.IsNullOrEmpty(body.GetProperty("traceId").GetString()));
+        Assert.True(body.GetProperty("errors").TryGetProperty("email", out _));
+        Assert.True(body.GetProperty("errors").TryGetProperty("password", out _));
+    }
+
+    [Fact]
+    public async Task Login_with_a_missing_property_returns_400_err_validation()
+    {
+        var response = await factory.CreateClient().PostAsJsonAsync(LoginUrl, new { email = "a@rpms.test" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal(ErrorCodes.Validation, body.GetProperty("errorCode").GetString());
     }
 
     /// <summary>TC-01: 5 wrong passwords → 401; the 6th attempt is locked out even with the right password.</summary>

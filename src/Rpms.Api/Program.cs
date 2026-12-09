@@ -1,8 +1,12 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using FluentValidation;
+using Rpms.Api.Authorization;
+using Rpms.Api.ErrorHandling;
 using Rpms.Api.OpenApi;
+using Rpms.Application.Auth;
 using Rpms.Infrastructure;
 using Rpms.Infrastructure.Identity;
 
@@ -38,16 +42,20 @@ builder.Services
             ClockSkew = TimeSpan.FromMinutes(1),
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options => options.AddRpmsPolicies());
+builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
-builder.Services.AddProblemDetails();
+builder.Services.AddRpmsErrorHandling();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 await app.Services.InitialiseDatabaseAsync(app.Configuration);
 
