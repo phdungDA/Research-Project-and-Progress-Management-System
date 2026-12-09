@@ -53,6 +53,7 @@ Do not use: AutoMapper (now commercially licensed; map DTOs by hand), MediatR, R
 RPMS/                          ← repository root
 ├─ RPMS.slnx
 ├─ global.json              pins the .NET SDK (10.0.404, roll forward to newer feature bands)
+├─ dotnet-tools.json        local tools (dotnet-ef 10.0.16)
 ├─ README.md
 ├─ AGENTS.md                  ← read by Codex/Copilot; CLAUDE.md imports it for Claude Code
 ├─ CLAUDE.md
@@ -64,7 +65,7 @@ RPMS/                          ← repository root
 │  ├─ Rpms.Api/                ASP.NET Core Web API: Controllers, Program.cs, Policies, ExceptionHandler
 │  ├─ Rpms.Application/        Business services, validators, state machines, KPIs
 │  ├─ Rpms.Domain/             Entities, status enums, error code constants
-│  ├─ Rpms.Infrastructure/     RpmsDbContext, EF configuration, Migrations, Blob, DbInitializer (Seed)
+│  ├─ Rpms.Infrastructure/     Persistence/ (RpmsDbContext, Configurations, Migrations), Identity, Blob, DbInitializer (Seed)
 │  ├─ Rpms.Contracts/          Request/response DTOs shared by the API and WPF
 │  └─ Rpms.Wpf/                WPF application (MVVM)
 ├─ tests/
@@ -127,9 +128,10 @@ Follow this order; finish each step before the next:
   - Money: `decimal` → `DECIMAL(18,2)`; scores: `DECIMAL(5,2)`.
   - Business dates (`open_date`, `due_date`, `expense_date`…): `DateOnly` → `DATE`.
   - Timestamps (`submitted_at`, `decided_at`…): UTC `DateTime` → `DATETIME2`. Never `DateTime.Now`; get the time from an injected `TimeProvider` so it can be tested.
-  - Enums stored as upper-case strings (`HasConversion<string>()`); JSON uses upper-case strings too.
+  - Enums are PascalCase in C# and stored as upper snake case strings (`UnderReview` → `UNDER_REVIEW`) by `UpperSnakeEnumConverter`, applied to every enum property by the convention in `RpmsDbContext`; JSON uses the same strings (`JsonNamingPolicy.SnakeCaseUpper`).
   - `int IDENTITY` primary keys; `rowversion` on `Proposal` and `Expense`.
-- Naming: PascalCase for classes and methods; database columns in snake_case as in the SRS (`HasColumnName` or a naming convention in `OnModelCreating`); singular table names as in the SRS (`Proposal`, `Review_Score`).
+- Naming: PascalCase for classes and methods; database columns become snake_case automatically (convention in `RpmsDbContext`, so do not call `HasColumnName`); table names are set with `ToTable` exactly as in the SRS (`Proposal`, `Review_Score`).
+- Foreign keys are `RESTRICT` by default; only the children of a DRAFT Call/Proposal and `Review_Score` cascade (list in `RpmsDbContext`).
 - Do not catch the general `Exception` in services; throw `BusinessRuleException(errorCode, message)`, `ForbiddenException`, `StateTransitionException`, `NotFoundException` and let the `IExceptionHandler` turn them into ProblemDetails.
 - Never log personal data, passwords or tokens.
 
@@ -212,13 +214,14 @@ Check this list during code review:
 dotnet build RPMS.slnx
 dotnet test RPMS.slnx
 dotnet run --project src/Rpms.Api
-dotnet ef migrations add <Name> --project src/Rpms.Infrastructure --startup-project src/Rpms.Api
+dotnet ef migrations add <Name> --project src/Rpms.Infrastructure --startup-project src/Rpms.Api --output-dir Persistence/Migrations
 dotnet ef database update --project src/Rpms.Infrastructure --startup-project src/Rpms.Api
 dotnet user-secrets set "ConnectionStrings:Rpms" "<connection string>" --project src/Rpms.Api
 dotnet publish src/Rpms.Wpf -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
 ```
 
-Install the EF tool once: `dotnet tool install --global dotnet-ef`.
+The EF tool is a local tool pinned in `dotnet-tools.json`: run `dotnet tool restore` once after cloning.
+Development uses LocalDB by default (`appsettings.Development.json`); to use another SQL Server, override `ConnectionStrings:Rpms` with User Secrets.
 
 ## 14. Secrets and AI usage
 

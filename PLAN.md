@@ -39,9 +39,9 @@ Two team-wide gates:
 ### Days 1–2 — Shared foundation (blocks Gate 1)
 
 - [ ] Install NuGet packages: EF Core SqlServer + Design, Identity EntityFrameworkCore, JwtBearer, FluentValidation, Swagger UI
-- [ ] `Rpms.Domain`: every entity and status enum for the 13 core entities + 9 support tables (SRS 5.1, 5.2); B and C review the entities of their modules
-- [ ] `Rpms.Domain/ErrorCodes.cs`: every error code from SRS 6.2 and AGENTS.md section 7
-- [ ] `RpmsDbContext` + EF configuration (keys, `UNIQUE`, `CHECK`, filtered PI index, `rowversion`, enums stored as strings), `InitialCreate` migration; afterwards A is the only one who adds migrations (AGENTS.md section 5)
+- [x] `Rpms.Domain`: every entity and status enum for the 13 core entities + 9 support tables (SRS 5.1, 5.2); B and C review the entities of their modules
+- [x] `Rpms.Domain/ErrorCodes.cs`: every error code from SRS 6.2 and AGENTS.md section 7
+- [x] `RpmsDbContext` + EF configuration (keys, `UNIQUE`, `CHECK`, filtered PI index, `rowversion`, enums stored as strings), `InitialCreate` migration; afterwards A is the only one who adds migrations (AGENTS.md section 5)
 - [ ] Identity with `int` keys, 6 roles, 60-minute JWT, lockout after 5 failed attempts
 - [ ] Role-based authorization policies + shared record-level handlers: proposal/project member, PI, assigned Reviewer, committee of the Call
 - [ ] `IExceptionHandler` → ProblemDetails with `errorCode`, `traceId`; business exceptions
