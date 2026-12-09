@@ -8,9 +8,9 @@ Replace `A`, `B`, `C` with the members' names and GitHub accounts:
 
 | ID | Member | GitHub | Responsible for |
 |---|---|---|---|
-| A | _(name)_ | _(@account)_ | Foundation, Calls, Proposals, XML/XSD |
-| B | _(name)_ | _(@account)_ | Master data, Peer review, Decisions, Final evaluation, Seed Data |
-| C | _(name)_ | _(@account)_ | Project execution, Reports, WPF shell, Azure, CI |
+| A | _Dũng_ | _phdungDA_ | Foundation, Calls, Proposals, XML/XSD |
+| B | _Minh_ | _Minhnhie123_ | Master data, Peer review, Decisions, Final evaluation, Seed Data |
+| C | _Trường_ | _hoangtruong05_ | Project execution, Reports, WPF shell, Azure, CI |
 
 ## Overview
 
