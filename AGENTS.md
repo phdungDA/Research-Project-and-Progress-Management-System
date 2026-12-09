@@ -217,11 +217,14 @@ dotnet run --project src/Rpms.Api
 dotnet ef migrations add <Name> --project src/Rpms.Infrastructure --startup-project src/Rpms.Api --output-dir Persistence/Migrations
 dotnet ef database update --project src/Rpms.Infrastructure --startup-project src/Rpms.Api
 dotnet user-secrets set "ConnectionStrings:Rpms" "<connection string>" --project src/Rpms.Api
+dotnet user-secrets set "Jwt:SigningKey" "<random string, 32+ characters>" --project src/Rpms.Api
 dotnet publish src/Rpms.Wpf -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
 ```
 
 The EF tool is a local tool pinned in `dotnet-tools.json`: run `dotnet tool restore` once after cloning.
 Development uses LocalDB by default (`appsettings.Development.json`); to use another SQL Server, override `ConnectionStrings:Rpms` with User Secrets.
+The API refuses to start without `Jwt:SigningKey`. On startup it applies migrations (`Database:MigrateOnStartup`), creates the 6 roles and, if `SeedAdmin:Email`/`SeedAdmin:Password` are set, the seed Administrator.
+Integration tests use `RpmsApiFactory` (`tests/Rpms.Tests/Infrastructure`): a temporary LocalDB database and generated credentials per test class.
 
 ## 14. Secrets and AI usage
 

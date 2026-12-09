@@ -22,9 +22,19 @@ Requirements: .NET SDK 10.0.404 or later (see [global.json](global.json)), SQL S
 dotnet tool restore
 dotnet build RPMS.slnx
 dotnet test RPMS.slnx
-dotnet ef database update --project src/Rpms.Infrastructure --startup-project src/Rpms.Api
+```
+
+Before the first run, set your own secrets once (User Secrets live outside the repository; never commit them):
+
+```powershell
+dotnet user-secrets set "Jwt:SigningKey" "<random string of at least 32 characters>" --project src/Rpms.Api
+dotnet user-secrets set "SeedAdmin:Email" "<admin email>" --project src/Rpms.Api
+dotnet user-secrets set "SeedAdmin:Password" "<password: 8+ characters with upper case, lower case and a digit>" --project src/Rpms.Api
 dotnet run --project src/Rpms.Api
 ```
+
+On startup the API applies the migrations, creates the 6 roles and the seed Administrator. Swagger UI: `/swagger`; sign in with `POST /api/v1/auth/login`, then paste the `accessToken` into **Authorize**.
+Integration tests create a temporary LocalDB database per test class and drop it afterwards.
 
 Development uses LocalDB (`(localdb)\MSSQLLocalDB`, database `Rpms`) by default. To use another SQL Server, set the connection string with User Secrets; never commit it:
 

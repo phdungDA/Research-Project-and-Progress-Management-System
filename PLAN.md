@@ -42,15 +42,15 @@ Two team-wide gates:
 - [x] `Rpms.Domain`: every entity and status enum for the 13 core entities + 9 support tables (SRS 5.1, 5.2); B and C review the entities of their modules
 - [x] `Rpms.Domain/ErrorCodes.cs`: every error code from SRS 6.2 and AGENTS.md section 7
 - [x] `RpmsDbContext` + EF configuration (keys, `UNIQUE`, `CHECK`, filtered PI index, `rowversion`, enums stored as strings), `InitialCreate` migration; afterwards A is the only one who adds migrations (AGENTS.md section 5)
-- [ ] Identity with `int` keys, 6 roles, 60-minute JWT, lockout after 5 failed attempts
+- [x] Identity with `int` keys, 6 roles, 60-minute JWT, lockout after 5 failed attempts
 - [ ] Role-based authorization policies + shared record-level handlers: proposal/project member, PI, assigned Reviewer, committee of the Call
 - [ ] `IExceptionHandler` → ProblemDetails with `errorCode`, `traceId`; business exceptions
 - [ ] `IStatusHistoryService` (history written in the same transaction)
 - [ ] Shared `PagedResult<T>` and list query parameters in `Rpms.Contracts`
-- [ ] Swagger UI at `/swagger` with an Authorize button (JWT), enabled in every environment including Azure (the template maps OpenAPI only in Development; SRS 4.2)
-- [ ] `POST /auth/login`
-- [ ] `GET /auth/me`
-- [ ] Test project: `WebApplicationFactory` ready for integration tests (first real test replaces the template)
+- [x] Swagger UI at `/swagger` with an Authorize button (JWT), enabled in every environment including Azure (the template maps OpenAPI only in Development; SRS 4.2)
+- [x] `POST /auth/login`
+- [x] `GET /auth/me`
+- [x] Test project: `WebApplicationFactory` ready for integration tests (first real test replaces the template)
 
 ### Days 3–5 — Users, Calls and Proposals API
 
