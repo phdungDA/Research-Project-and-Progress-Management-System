@@ -19,12 +19,14 @@ Course project for Software Systems Integration (topic SSI-08). RPMS manages the
 Requirements: .NET SDK 10.0.404 or later (see [global.json](global.json)), SQL Server 2022 or LocalDB, Visual Studio 2026 or another .NET 10 IDE.
 
 ```powershell
+dotnet tool restore
 dotnet build RPMS.slnx
 dotnet test RPMS.slnx
+dotnet ef database update --project src/Rpms.Infrastructure --startup-project src/Rpms.Api
 dotnet run --project src/Rpms.Api
 ```
 
-Set the connection string with User Secrets; never commit it:
+Development uses LocalDB (`(localdb)\MSSQLLocalDB`, database `Rpms`) by default. To use another SQL Server, set the connection string with User Secrets; never commit it:
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:Rpms" "<connection string>" --project src/Rpms.Api
