@@ -1,8 +1,14 @@
 # PLAN.md — RPMS work breakdown (team of 3)
 
 Source: SRS V4.2 ([docs/SRS.md](docs/SRS.md)) and the conventions in [AGENTS.md](AGENTS.md).
-When handing a task to an AI agent, give it one item from this list plus the SRS sections it needs (for example: "Implement `POST /proposals/{id}/submit` from A week 2; read SRS 2.2, 6.2 BR-02/03/04, 7.2 and TC-04 → TC-06"), not the whole plan.
-The plan assumes 6 weeks. If the deadline differs, keep the order and the two gates; only stretch or compress the weeks.
+When handing a task to an AI agent, give it one item from this list plus the SRS sections it needs (for example: "Implement `POST /proposals/{id}/submit` from A, days 3–5; read SRS 2.2, 6.2 BR-02/03/04, 7.2 and TC-04 → TC-06"), not the whole plan.
+The plan covers **2 weeks (14 days)**; day 1 is the day coding starts. Each section below is a block of days, and the two gates are fixed points the whole team works towards.
+
+Daily routine:
+
+- Morning: pull `develop`, 10-minute sync (what was merged, what is blocked).
+- Open small PRs and merge them the same day; do not keep a branch open for more than 2 days.
+- Evening: tick the finished items in this file in your own PR.
 
 Replace `A`, `B`, `C` with the members' names and GitHub accounts:
 
@@ -23,14 +29,14 @@ Replace `A`, `B`, `C` with the members' names and GitHub accounts:
 
 Two team-wide gates:
 
-- **Gate 1 (end of week 1):** solution skeleton, all entities, `RpmsDbContext`, initial migration, Identity/JWT, policies, error handling and the WPF shell merged into `develop`. B and C start their APIs only after this gate.
-- **Gate 2 (end of week 4):** all 69 endpoints, 8 screens, and the 9-step workflow running on Azure.
+- **Gate 1 (end of day 2):** solution skeleton, all entities, `RpmsDbContext`, initial migration, Identity/JWT, policies, error handling and the WPF shell merged into `develop`. A merges the entities, `RpmsDbContext` and the initial migration first (end of day 1) so B and C can write their services on day 2; their endpoints go into `develop` only after this gate.
+- **Gate 2 (end of day 10):** all 69 endpoints, 8 screens, and the 9-step workflow running on Azure. Days 11–14 are for tests, evidence, the report and the viva, not for new features.
 
 ---
 
 ## A — Foundation, Calls, Proposals, XML/XSD
 
-### Week 1 — Shared foundation (blocks Gate 1)
+### Days 1–2 — Shared foundation (blocks Gate 1)
 
 - [ ] Install NuGet packages: EF Core SqlServer + Design, Identity EntityFrameworkCore, JwtBearer, FluentValidation, Swagger UI
 - [ ] `Rpms.Domain`: every entity and status enum for the 13 core entities + 9 support tables (SRS 5.1, 5.2); B and C review the entities of their modules
@@ -44,7 +50,7 @@ Two team-wide gates:
 - [ ] Swagger UI at `/swagger` with an Authorize button (JWT)
 - [ ] Test project: `WebApplicationFactory` ready for integration tests
 
-### Week 2 — Auth, Calls and Proposals API
+### Days 3–5 — Auth, Calls and Proposals API
 
 - [ ] `POST /auth/login`
 - [ ] `GET /auth/me`
@@ -70,7 +76,7 @@ Two team-wide gates:
 - [ ] `POST /proposals/{id}/submit` — BR-02, BR-03 (1), BR-04 (2) in Vietnam time; resubmission increments `round_no`
 - [ ] `POST /proposals/{id}/cancel` (DRAFT / SUBMITTED)
 
-### Week 3 — XML and screens
+### Days 6–8 — XML and screens
 
 - [ ] Load `xml/proposal_metadata.xsd` into an `XmlSchemaSet` (singleton, XXE-safe)
 - [ ] `POST /proposals/import-xml` — XSD → business checks → write in 1 transaction; return every error with line/column
@@ -78,14 +84,14 @@ Two team-wide gates:
 - [ ] SCR-02 Calls, Criteria & Committee (live criteria weight total)
 - [ ] SCR-03 Proposals: list, detail, members, submit/withdraw
 
-### Week 4 — Finish module A
+### Days 9–10 — Finish module A
 
 - [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
 - [ ] SCR-01 Sign-in & User administration
 - [ ] `GET /history?entityType=&entityId=` (permission follows the source record)
 - [ ] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
 
-### Weeks 5–6
+### Days 11–14 — Tests, evidence, submission
 
 - [ ] 401/403 and rollback integration tests for all 3 modules (each member writes their own cases, A assembles the suite)
 - [ ] E2E-04: import the 3 XML samples on the deployed build and capture evidence
@@ -97,13 +103,13 @@ Two team-wide gates:
 
 ## B — Master data, Peer review, Decisions, Final evaluation
 
-### Week 1 — Master data and Seed Data
+### Days 1–2 — Master data and Seed Data
 
 - [ ] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
 - [ ] Function computing a unit's `faculty_root` (used by BR-01)
 - [ ] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status)
 
-### Week 2 — Master data and peer review API (after Gate 1)
+### Days 3–5 — Master data and peer review API (after Gate 1)
 
 - [ ] `GET /organisations`
 - [ ] `POST /organisations`
@@ -122,7 +128,7 @@ Two team-wide gates:
 - [ ] `POST /reviews/{id}/submit` — compute `total_score` per SRS 6.3
 - [ ] `POST /reviews/{id}/decline` — a COI reason creates a `COI_Declaration`
 
-### Week 3 — Decisions and project creation
+### Days 6–8 — Decisions and project creation
 
 - [ ] `GET /proposals/{id}/decisions` (score per review, round average)
 - [ ] `POST /proposals/{id}/decisions` — BR-05, BR-08; APPROVED requires `approvedBudget`, `startDate`
@@ -131,7 +137,7 @@ Two team-wide gates:
 - [ ] `GET /projects/{id}`
 - [ ] SCR-04 Reviewer assignment & Peer review
 
-### Week 4 — Final evaluation and full Seed Data
+### Days 9–10 — Final evaluation and full Seed Data
 
 - [ ] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
 - [ ] `PATCH /projects/{id}/close`
@@ -140,7 +146,7 @@ Two team-wide gates:
 - [ ] `DbInitializer` loads the full SRS 5.3 Seed Data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
 - [ ] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
-### Weeks 5–6
+### Days 11–14 — Tests, evidence, submission
 
 - [ ] Run the full 9-step workflow on the deployed build, log defects as Issues
 - [ ] Prepare demo data for E2E-01
@@ -151,7 +157,7 @@ Two team-wide gates:
 
 ## C — Project execution, Reports, WPF, Deployment
 
-### Week 1 — WPF shell and infrastructure (blocks Gate 1)
+### Days 1–2 — WPF shell and infrastructure (blocks Gate 1)
 
 - [ ] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
 - [ ] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
@@ -161,7 +167,7 @@ Two team-wide gates:
 - [ ] GitHub Actions: build + test on every PR; deploy the API on merge to `main`
 - [ ] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
 
-### Week 2 — Milestones and budget API (after Gate 1, tested on seeded projects)
+### Days 3–5 — Milestones and budget API (after Gate 1, tested on seeded projects)
 
 - [ ] `GET /projects/{id}/milestones`
 - [ ] `POST /projects/{id}/milestones` — BR-04 (4)
@@ -171,7 +177,7 @@ Two team-wide gates:
 - [ ] `GET /projects/{id}/budgets`
 - [ ] `PUT /projects/{id}/budgets` — BR-03 (4): total ≤ approved budget, each line ≥ amount already spent
 
-### Week 3 — Expenses and deliverables
+### Days 6–8 — Expenses and deliverables
 
 - [ ] `GET /projects/{id}/expenses`
 - [ ] `POST /projects/{id}/expenses` — BR-04 (5), project ACTIVE; created by the PI → starts at PENDING_RO
@@ -187,7 +193,7 @@ Two team-wide gates:
 - [ ] SCR-06 Projects, Milestones & Deliverables
 - [ ] SCR-07 Budget & Expenses
 
-### Week 4 — Reports and Dashboard
+### Days 9–10 — Reports and Dashboard
 
 - [ ] `GET /reports/aggregate` — 7 KPIs per SRS 8.2, table by unit, data for 4 charts
 - [ ] `GET /reports/drilldown`
@@ -195,7 +201,7 @@ Two team-wide gates:
 - [ ] SCR-08 Dashboard with LiveCharts2, date/unit/call/field filters, click-to-drill-down
 - [ ] Tests: TC-12, TC-13, TC-17, TC-18, TC-21, TC-27, TC-28, TC-29, TC-30, TC-32
 
-### Weeks 5–6
+### Days 11–14 — Tests, evidence, submission
 
 - [ ] Deploy the API + migrations + Seed to Azure; WPF Release build on GitHub Releases
 - [ ] Postman collection + Azure environment, run with Newman in GitHub Actions
@@ -216,6 +222,14 @@ Two team-wide gates:
 | Project, Milestones, Budgets created on APPROVED | B | C | C only reads them |
 | `RejectPendingExpenses` | C | B | Called inside the cancel-project transaction |
 | Seed Data | B | A, C | A and C contribute their module's data |
+
+## If the team falls behind
+
+Check progress at the end of day 5 and day 8. If a member is more than one day behind, move tasks in this order rather than skipping required items:
+
+1. Another member who is ahead takes whole endpoints (not half of one) from the late module; the owner still reviews the PR.
+2. Drop extras that go beyond the brief's minimum, and update `docs/SRS.md` in the same PR: PDF export (keep JSON/XML/CSV), charts 3 and 4 (keep 2 chart types), running Newman in GitHub Actions (run it locally instead).
+3. Never drop: deployment of both tiers, XSD validation with the 3 samples, the aggregate report with filters and drill-down, the 9-step workflow with status history, authorization, `AI-Usage/`.
 
 ## Submission checklist
 
