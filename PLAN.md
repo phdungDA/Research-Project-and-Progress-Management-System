@@ -58,15 +58,15 @@ Two team-wide gates:
 - [x] `POST /users`
 - [x] `PUT /users/{id}/roles`
 - [x] `PATCH /users/{id}/lock`
-- [ ] `GET /calls`
-- [ ] `GET /calls/{id}`
-- [ ] `POST /calls`
-- [ ] `PUT /calls/{id}` (DRAFT only)
-- [ ] `DELETE /calls/{id}` (DRAFT only)
-- [ ] `PUT /calls/{id}/criteria` (DRAFT only)
-- [ ] `PUT /calls/{id}/committee` (DRAFT or PUBLISHED)
-- [ ] `PATCH /calls/{id}/publish` — BR-06 weights sum to 100, BR-04 (1)
-- [ ] `PATCH /calls/{id}/close`
+- [x] `GET /calls`
+- [x] `GET /calls/{id}`
+- [x] `POST /calls`
+- [x] `PUT /calls/{id}` (DRAFT only)
+- [x] `DELETE /calls/{id}` (DRAFT only)
+- [x] `PUT /calls/{id}/criteria` (DRAFT only)
+- [x] `PUT /calls/{id}/committee` (DRAFT or PUBLISHED)
+- [x] `PATCH /calls/{id}/publish` — BR-06 weights sum to 100, BR-04 (1)
+- [x] `PATCH /calls/{id}/close`
 - [ ] `GET /proposals` (filtered to the caller's scope, SRS 4.4)
 - [ ] `GET /proposals/{id}`
 - [ ] `POST /proposals` — a creator with ROLE_PI becomes the PI; a Researcher must pick a PI
