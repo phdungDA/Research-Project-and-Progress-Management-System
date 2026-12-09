@@ -1,11 +1,7 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Rpms.Contracts.Auth;
 
 /// <summary>Body of POST /api/v1/auth/login.</summary>
-public sealed record LoginRequest(
-    [Required, EmailAddress, MaxLength(256)] string Email,
-    [Required, MaxLength(128)] string Password);
+public sealed record LoginRequest(string Email, string Password);
 
 /// <summary>Response of POST /api/v1/auth/login: a JWT valid for 60 minutes (no refresh token, SRS 4.3).</summary>
 public sealed record LoginResponse(
