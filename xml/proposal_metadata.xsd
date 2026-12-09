@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RPMS - Proposal metadata schema (W3C XSD 1.0, compatible with System.Xml.Schema.XmlSchemaSet in .NET 10).
+
+  Constraints XSD CANNOT check (validated on the server, in the same transaction, before writing to the DB):
+    - Sum of Budget/Item/Amount = Budget/TotalAmount
+    - TotalAmount <= Call.max_budget (BR-03)
+    - Milestone/TargetMonth <= Duration
+    - callCode exists, the Call is PUBLISHED and the submission date is within [open_date, close_date] (BR-04)
+    - OrganisationCode exists in the Organisation table
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://rpms.edu.vn/schema/proposal"
+           targetNamespace="http://rpms.edu.vn/schema/proposal"
+           elementFormDefault="qualified"
+           attributeFormDefault="unqualified">
+
+  <xs:element name="ResearchProposal">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Title" type="tns:TitleType"/>
+        <xs:element name="Field" type="tns:ResearchFieldType"/>
+        <xs:element name="Investigators" type="tns:InvestigatorsType">
+          <!-- The same researcher (by email) cannot be declared twice -->
+          <xs:unique name="UniqueInvestigatorEmail">
+            <xs:selector xpath="tns:PrincipalInvestigator|tns:CoInvestigator"/>
+            <xs:field xpath="tns:Email"/>
+          </xs:unique>
+        </xs:element>
+        <xs:element name="Duration" type="tns:DurationType"/>
+        <xs:element name="Budget" type="tns:BudgetType"/>
+        <xs:element name="Keywords" type="tns:KeywordsType">
+          <xs:unique name="UniqueKeyword">
+            <xs:selector xpath="tns:Keyword"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+        </xs:element>
+        <xs:element name="Milestones" type="tns:MilestonesType">
+          <xs:unique name="UniqueMilestoneCode">
+            <xs:selector xpath="tns:Milestone"/>
+            <xs:field xpath="tns:Code"/>
+          </xs:unique>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="callCode" type="tns:CodeType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- ===== Simple types ===== -->
+
+  <xs:simpleType name="TitleType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="10"/>
+      <xs:maxLength value="300"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CodeType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9][A-Z0-9\-_]{1,49}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ResearchFieldType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="NATURAL_SCIENCES"/>
+      <xs:enumeration value="ENGINEERING_TECHNOLOGY"/>
+      <xs:enumeration value="MEDICAL_HEALTH_SCIENCES"/>
+      <xs:enumeration value="AGRICULTURAL_SCIENCES"/>
+      <xs:enumeration value="SOCIAL_SCIENCES"/>
+      <xs:enumeration value="HUMANITIES"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DurationType">
+    <xs:restriction base="xs:positiveInteger">
+      <xs:minInclusive value="3"/>
+      <xs:maxInclusive value="60"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[^@\s]+@[^@\s\.]+(\.[^@\s\.]+)+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MoneyType">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:totalDigits value="18"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CurrencyType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="200"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ===== Investigators: exactly 1 PI (BR-02) + 0..19 co-investigators ===== -->
+
+  <xs:complexType name="InvestigatorType">
+    <xs:sequence>
+      <xs:element name="FullName" type="tns:NonEmptyString"/>
+      <xs:element name="Email" type="tns:EmailType"/>
+      <xs:element name="OrganisationCode" type="tns:CodeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="InvestigatorsType">
+    <xs:sequence>
+      <xs:element name="PrincipalInvestigator" type="tns:InvestigatorType" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="CoInvestigator" type="tns:InvestigatorType" minOccurs="0" maxOccurs="19"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ===== Budget ===== -->
+
+  <xs:complexType name="BudgetItemType">
+    <xs:sequence>
+      <xs:element name="Category" type="tns:BudgetCategoryType"/>
+      <xs:element name="Amount" type="tns:MoneyType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="BudgetCategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PERSONNEL"/>
+      <xs:enumeration value="EQUIPMENT"/>
+      <xs:enumeration value="MATERIALS"/>
+      <xs:enumeration value="TRAVEL"/>
+      <xs:enumeration value="PUBLICATION"/>
+      <xs:enumeration value="OTHER"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="BudgetType">
+    <xs:sequence>
+      <xs:element name="TotalAmount" type="tns:MoneyType"/>
+      <xs:element name="Item" type="tns:BudgetItemType" minOccurs="1" maxOccurs="10"/>
+    </xs:sequence>
+    <xs:attribute name="currency" type="tns:CurrencyType" use="required"/>
+  </xs:complexType>
+
+  <!-- ===== Keywords & Milestones ===== -->
+
+  <xs:complexType name="KeywordsType">
+    <xs:sequence>
+      <xs:element name="Keyword" minOccurs="3" maxOccurs="10">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="2"/>
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MilestoneType">
+    <xs:sequence>
+      <xs:element name="Code" type="tns:CodeType"/>
+      <xs:element name="Title" type="tns:NonEmptyString"/>
+      <xs:element name="TargetMonth">
+        <xs:simpleType>
+          <xs:restriction base="xs:positiveInteger">
+            <xs:maxInclusive value="60"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MilestonesType">
+    <xs:sequence>
+      <xs:element name="Milestone" type="tns:MilestoneType" minOccurs="1" maxOccurs="20"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/Rpms.Api/Rpms.Api.csproj" />
+  <Project Path="src/Rpms.Application/Rpms.Application.csproj" />
+  <Project Path="src/Rpms.Contracts/Rpms.Contracts.csproj" />
+  <Project Path="src/Rpms.Domain/Rpms.Domain.csproj" />
+  <Project Path="src/Rpms.Infrastructure/Rpms.Infrastructure.csproj" />
+  <Project Path="src/Rpms.Wpf/Rpms.Wpf.csproj" />
+  <Project Path="tests/Rpms.Tests/Rpms.Tests.csproj" />
+</Solution>

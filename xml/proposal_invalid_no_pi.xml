@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- INVALID sample #1: PrincipalInvestigator missing (violates BR-02, XSD minOccurs="1") -->
+<ResearchProposal xmlns="http://rpms.edu.vn/schema/proposal" callCode="CALL-2026-01">
+  <Title>Deep learning for surface defect detection on production lines</Title>
+  <Field>ENGINEERING_TECHNOLOGY</Field>
+  <Investigators>
+    <CoInvestigator>
+      <FullName>Trần Thị Bình</FullName>
+      <Email>binh.tran@rpms.edu.vn</Email>
+      <OrganisationCode>FIT</OrganisationCode>
+    </CoInvestigator>
+    <CoInvestigator>
+      <FullName>Lê Minh Châu</FullName>
+      <Email>chau.le@rpms.edu.vn</Email>
+      <OrganisationCode>FME</OrganisationCode>
+    </CoInvestigator>
+  </Investigators>
+  <Duration>18</Duration>
+  <Budget currency="VND">
+    <TotalAmount>450000000.00</TotalAmount>
+    <Item>
+      <Category>PERSONNEL</Category>
+      <Amount>450000000.00</Amount>
+    </Item>
+  </Budget>
+  <Keywords>
+    <Keyword>deep learning</Keyword>
+    <Keyword>computer vision</Keyword>
+    <Keyword>defect detection</Keyword>
+  </Keywords>
+  <Milestones>
+    <Milestone>
+      <Code>M1</Code>
+      <Title>Image dataset collection and labelling</Title>
+      <TargetMonth>6</TargetMonth>
+    </Milestone>
+  </Milestones>
+</ResearchProposal>

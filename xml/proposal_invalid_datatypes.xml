@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- INVALID sample #2: Duration=-5 (xs:positiveInteger), TotalAmount='abc' (xs:decimal), only 1 Keyword (minOccurs="3") -->
+<ResearchProposal xmlns="http://rpms.edu.vn/schema/proposal" callCode="CALL-2026-01">
+  <Title>Deep learning for surface defect detection on production lines</Title>
+  <Field>ENGINEERING_TECHNOLOGY</Field>
+  <Investigators>
+    <PrincipalInvestigator>
+      <FullName>Nguyễn Văn An</FullName>
+      <Email>an.nguyen@rpms.edu.vn</Email>
+      <OrganisationCode>FIT</OrganisationCode>
+    </PrincipalInvestigator>
+  </Investigators>
+  <Duration>-5</Duration>
+  <Budget currency="VND">
+    <TotalAmount>abc</TotalAmount>
+    <Item>
+      <Category>PERSONNEL</Category>
+      <Amount>450000000.00</Amount>
+    </Item>
+  </Budget>
+  <Keywords>
+    <Keyword>deep learning</Keyword>
+  </Keywords>
+  <Milestones>
+    <Milestone>
+      <Code>M1</Code>
+      <Title>Image dataset collection and labelling</Title>
+      <TargetMonth>6</TargetMonth>
+    </Milestone>
+  </Milestones>
+</ResearchProposal>

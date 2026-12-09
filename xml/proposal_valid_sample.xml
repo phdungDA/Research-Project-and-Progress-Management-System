@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VALID sample: 1 PI + 2 Co-Is, Duration 18 months, Budget 450,000,000.00 VND, 4 Keywords, 3 Milestones -->
+<ResearchProposal xmlns="http://rpms.edu.vn/schema/proposal" callCode="CALL-2026-01">
+  <Title>Deep learning for surface defect detection on production lines</Title>
+  <Field>ENGINEERING_TECHNOLOGY</Field>
+  <Investigators>
+    <PrincipalInvestigator>
+      <FullName>Nguyễn Văn An</FullName>
+      <Email>an.nguyen@rpms.edu.vn</Email>
+      <OrganisationCode>FIT</OrganisationCode>
+    </PrincipalInvestigator>
+    <CoInvestigator>
+      <FullName>Trần Thị Bình</FullName>
+      <Email>binh.tran@rpms.edu.vn</Email>
+      <OrganisationCode>FIT</OrganisationCode>
+    </CoInvestigator>
+    <CoInvestigator>
+      <FullName>Lê Minh Châu</FullName>
+      <Email>chau.le@rpms.edu.vn</Email>
+      <OrganisationCode>FME</OrganisationCode>
+    </CoInvestigator>
+  </Investigators>
+  <Duration>18</Duration>
+  <Budget currency="VND">
+    <TotalAmount>450000000.00</TotalAmount>
+    <Item>
+      <Category>PERSONNEL</Category>
+      <Amount>250000000.00</Amount>
+    </Item>
+    <Item>
+      <Category>EQUIPMENT</Category>
+      <Amount>150000000.00</Amount>
+    </Item>
+    <Item>
+      <Category>PUBLICATION</Category>
+      <Amount>50000000.00</Amount>
+    </Item>
+  </Budget>
+  <Keywords>
+    <Keyword>deep learning</Keyword>
+    <Keyword>computer vision</Keyword>
+    <Keyword>defect detection</Keyword>
+    <Keyword>smart manufacturing</Keyword>
+  </Keywords>
+  <Milestones>
+    <Milestone>
+      <Code>M1</Code>
+      <Title>Image dataset collection and labelling</Title>
+      <TargetMonth>6</TargetMonth>
+    </Milestone>
+    <Milestone>
+      <Code>M2</Code>
+      <Title>Model training and evaluation</Title>
+      <TargetMonth>12</TargetMonth>
+    </Milestone>
+    <Milestone>
+      <Code>M3</Code>
+      <Title>Pilot deployment and final report</Title>
+      <TargetMonth>18</TargetMonth>
+    </Milestone>
+  </Milestones>
+</ResearchProposal>
