@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Application.Auth;
+using Rpms.Application.Users;
 using Rpms.Application.Common;
 using Rpms.Application.History;
 using Rpms.Infrastructure.Identity;
@@ -46,6 +47,7 @@ public static class DependencyInjection
         services.Configure(configureJwt);
         services.AddScoped<JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IRecordAccessService, RecordAccessService>();
