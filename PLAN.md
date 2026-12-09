@@ -29,7 +29,7 @@ A, B and C below refer to these members:
 
 Two team-wide gates:
 
-- **Gate 1 (end of day 2):** solution skeleton, all entities, `RpmsDbContext`, initial migration, Identity/JWT, policies, error handling and the WPF shell merged into `develop`. A merges the entities, `RpmsDbContext` and the initial migration first (end of day 1) so B and C can write their services on day 2; their endpoints go into `develop` only after this gate.
+- **Gate 1 (end of day 2):** solution skeleton, all entities, `RpmsDbContext`, initial migration, Identity/JWT with `POST /auth/login` and `GET /auth/me`, policies, error handling, a minimal Seed Data set and the WPF shell merged into `develop`. A merges the entities, `RpmsDbContext` and the initial migration first (end of day 1) so B and C can write their services on day 2; their endpoints go into `develop` only after this gate.
 - **Gate 2 (end of day 10):** all 69 endpoints, 8 screens, and the 9-step workflow running on Azure. Days 11–14 are for tests, evidence, the report and the viva, not for new features.
 
 ---
@@ -47,13 +47,13 @@ Two team-wide gates:
 - [ ] `IExceptionHandler` → ProblemDetails with `errorCode`, `traceId`; business exceptions
 - [ ] `IStatusHistoryService` (history written in the same transaction)
 - [ ] Shared `PagedResult<T>` and list query parameters in `Rpms.Contracts`
-- [ ] Swagger UI at `/swagger` with an Authorize button (JWT)
-- [ ] Test project: `WebApplicationFactory` ready for integration tests (first real test replaces the template)
-
-### Days 3–5 — Auth, Calls and Proposals API
-
+- [ ] Swagger UI at `/swagger` with an Authorize button (JWT), enabled in every environment including Azure (the template maps OpenAPI only in Development; SRS 4.2)
 - [ ] `POST /auth/login`
 - [ ] `GET /auth/me`
+- [ ] Test project: `WebApplicationFactory` ready for integration tests (first real test replaces the template)
+
+### Days 3–5 — Users, Calls and Proposals API
+
 - [ ] `GET /users`
 - [ ] `POST /users`
 - [ ] `PUT /users/{id}/roles`
@@ -108,6 +108,7 @@ Two team-wide gates:
 - [ ] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
 - [ ] Function computing a unit's `faculty_root` (used by BR-01)
 - [ ] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2)
+- [ ] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
@@ -139,11 +140,11 @@ Two team-wide gates:
 
 ### Days 9–10 — Final evaluation and full Seed Data
 
+- [ ] `DbInitializer` loads the full SRS 5.3 Seed Data, merged by the end of day 9 so the Dashboard has data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
 - [ ] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
 - [ ] `PATCH /projects/{id}/close`
 - [ ] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
 - [ ] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
-- [ ] `DbInitializer` loads the full SRS 5.3 Seed Data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
 - [ ] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
 ### Days 11–14 — Tests, evidence, submission
@@ -164,10 +165,10 @@ Two team-wide gates:
 - [ ] Sign-in screen (the UI part of SCR-01; A adds user administration)
 - [ ] `ApiBaseUrl` in `appsettings.json`
 - [ ] Azure: App Service (.NET 10), Azure SQL, Storage Account (private container)
-- [ ] GitHub Actions: build + test on every PR; deploy the API on merge to `main`
+- [ ] GitHub Actions on `windows-latest` (the solution contains the WPF project, which does not build on Linux runners): build + test on every PR; deploy the API on merge to `main`
 - [ ] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
 
-### Days 3–5 — Milestones and budget API (after Gate 1, tested on seeded projects)
+### Days 3–5 — Milestones and budget API (after Gate 1, tested on the 2 seeded ACTIVE projects)
 
 - [ ] `GET /projects/{id}/milestones`
 - [ ] `POST /projects/{id}/milestones` — BR-04 (4)

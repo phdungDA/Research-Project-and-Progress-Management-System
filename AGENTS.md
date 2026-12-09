@@ -203,7 +203,7 @@ Check this list during code review:
 - Branches: `main` = deployed code; `develop` = integration; `feature/<issue-id>-<short-name>`.
 - Small commits referencing the issue: `#12 Check BR-02 on proposal submission`. Everyone commits their own code (the course grades individual contribution from the commit history).
 - Commit messages, PR titles and descriptions, code comments and documentation are written in English.
-- PRs into `develop`: approved by ≥ 1 other member; GitHub Actions build + tests green before merging.
+- PRs into `develop`: approved by ≥ 1 other member; GitHub Actions build + tests green before merging. Until CI exists (end of day 2), run `dotnet build RPMS.slnx` and `dotnet test RPMS.slnx` locally before merging.
 - The PR description lists: related endpoints/BR/SCR/TC; whether it has a migration; SRS sections changed (if any).
 
 ## 13. Common commands
