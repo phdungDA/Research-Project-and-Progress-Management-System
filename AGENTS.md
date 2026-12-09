@@ -7,14 +7,14 @@ Guidance for people and AI agents writing code in this repository. Read the whol
 Order of precedence when sources disagree:
 
 1. `../Software Systems Integration Final Test Requirements.docx` — the assignment brief (SSI-08).
-2. `../RPMS_SRS_V4.2_NET10_EN.docx` — SRS V4.2: workflow, state machines, BR-01 → BR-10, ERD, 69 endpoints, 7 KPIs, 33 test cases.
+2. [docs/SRS.md](docs/SRS.md) — SRS V4.2: workflow, state machines, BR-01 → BR-10, ERD, 69 endpoints, 7 KPIs, 33 test cases. Diagrams are in `docs/diagrams/`. The Word copy for submission (`../RPMS_SRS_V4.2_NET10_EN.docx`) must stay in sync with it.
 3. This file (coding conventions).
 4. Existing code.
 
 Rules:
 - Do not invent business rules. If the SRS does not cover a case → ask the team, record the decision in the SRS, then write the code.
 - Use the SRS names exactly: statuses (`UNDER_REVIEW`…), error codes (`ERR_…`), rule IDs (`BR-03`), screen IDs (`SCR-04`), test case IDs (`TC-11`).
-- If the code has to differ from the SRS (changed endpoint, new column, new error code) → update the SRS in the same Pull Request.
+- If the code has to differ from the SRS (changed endpoint, new column, new error code) → update `docs/SRS.md` in the same Pull Request and tell the team so the Word copy is updated too.
 
 SRS quick reference:
 
@@ -52,8 +52,12 @@ Do not use: AutoMapper (now commercially licensed; map DTOs by hand), MediatR, R
 ```
 RPMS/                          ← repository root
 ├─ RPMS.slnx
-├─ AGENTS.md
+├─ AGENTS.md                  ← read by Codex/Copilot; CLAUDE.md imports it for Claude Code
+├─ CLAUDE.md
 ├─ PLAN.md
+├─ docs/
+│  ├─ SRS.md                  SRS V4.2 (Markdown)
+│  └─ diagrams/               use case, architecture, ERD
 ├─ src/
 │  ├─ Rpms.Api/                ASP.NET Core Web API: Controllers, Program.cs, Policies, ExceptionHandler
 │  ├─ Rpms.Application/        Business services, validators, state machines, KPIs

@@ -1,6 +1,7 @@
 # PLAN.md — RPMS work breakdown (team of 3)
 
-Source: SRS V4.2 (`../RPMS_SRS_V4.2_NET10_EN.docx`) and the conventions in [AGENTS.md](AGENTS.md).
+Source: SRS V4.2 ([docs/SRS.md](docs/SRS.md)) and the conventions in [AGENTS.md](AGENTS.md).
+When handing a task to an AI agent, give it one item from this list plus the SRS sections it needs (for example: "Implement `POST /proposals/{id}/submit` from A week 2; read SRS 2.2, 6.2 BR-02/03/04, 7.2 and TC-04 → TC-06"), not the whole plan.
 The plan assumes 6 weeks. If the deadline differs, keep the order and the two gates; only stretch or compress the weeks.
 
 Replace `A`, `B`, `C` with the members' names and GitHub accounts:
