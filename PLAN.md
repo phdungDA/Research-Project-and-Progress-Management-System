@@ -1,6 +1,6 @@
 # PLAN.md — RPMS work breakdown (team of 3)
 
-Source: SRS V4.2 (`../Tong_Hop_SRS_Thiet_Ke_RPMS_V4.2_NET10.docx`) and the conventions in [AGENTS.md](AGENTS.md).
+Source: SRS V4.2 (`../RPMS_SRS_V4.2_NET10_EN.docx`) and the conventions in [AGENTS.md](AGENTS.md).
 The plan assumes 6 weeks. If the deadline differs, keep the order and the two gates; only stretch or compress the weeks.
 
 Replace `A`, `B`, `C` with the members' names and GitHub accounts:

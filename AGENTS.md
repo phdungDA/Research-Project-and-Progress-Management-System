@@ -7,7 +7,7 @@ Guidance for people and AI agents writing code in this repository. Read the whol
 Order of precedence when sources disagree:
 
 1. `../Software Systems Integration Final Test Requirements.docx` — the assignment brief (SSI-08).
-2. `../Tong_Hop_SRS_Thiet_Ke_RPMS_V4.2_NET10.docx` — SRS V4.2: workflow, state machines, BR-01 → BR-10, ERD, 69 endpoints, 7 KPIs, 33 test cases.
+2. `../RPMS_SRS_V4.2_NET10_EN.docx` — SRS V4.2: workflow, state machines, BR-01 → BR-10, ERD, 69 endpoints, 7 KPIs, 33 test cases.
 3. This file (coding conventions).
 4. Existing code.
 
