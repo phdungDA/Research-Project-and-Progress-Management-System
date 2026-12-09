@@ -54,10 +54,10 @@ Two team-wide gates:
 
 ### Days 3–5 — Users, Calls and Proposals API
 
-- [ ] `GET /users`
-- [ ] `POST /users`
-- [ ] `PUT /users/{id}/roles`
-- [ ] `PATCH /users/{id}/lock`
+- [x] `GET /users`
+- [x] `POST /users`
+- [x] `PUT /users/{id}/roles`
+- [x] `PATCH /users/{id}/lock`
 - [ ] `GET /calls`
 - [ ] `GET /calls/{id}`
 - [ ] `POST /calls`

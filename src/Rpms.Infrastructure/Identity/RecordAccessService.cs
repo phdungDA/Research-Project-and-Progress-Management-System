@@ -20,34 +20,34 @@ public sealed class RecordAccessService(IRpmsDbContext db, ICurrentUser user) : 
     public Task<bool> IsProposalMemberAsync(int proposalId, CancellationToken ct)
     {
         var userId = user.UserId;
-        return db.ProposalMembers.AnyAsync(m => m.ProposalId == proposalId && m.Researcher.UserId == userId, ct);
+        return db.ProposalMembers.AnyAsync(m => m.ProposalId == proposalId && m.Researcher!.UserId == userId, ct);
     }
 
     public Task<bool> IsProposalPiAsync(int proposalId, CancellationToken ct)
     {
         var userId = user.UserId;
         return db.ProposalMembers.AnyAsync(
-            m => m.ProposalId == proposalId && m.IsPi && m.Researcher.UserId == userId, ct);
+            m => m.ProposalId == proposalId && m.IsPi && m.Researcher!.UserId == userId, ct);
     }
 
     public Task<bool> IsProjectMemberAsync(int projectId, CancellationToken ct)
     {
         var userId = user.UserId;
         return db.Projects.AnyAsync(
-            p => p.ProjectId == projectId && p.Proposal.Members.Any(m => m.Researcher.UserId == userId), ct);
+            p => p.ProjectId == projectId && p.Proposal!.Members.Any(m => m.Researcher!.UserId == userId), ct);
     }
 
     public Task<bool> IsProjectPiAsync(int projectId, CancellationToken ct)
     {
         var userId = user.UserId;
         return db.Projects.AnyAsync(
-            p => p.ProjectId == projectId && p.Proposal.Members.Any(m => m.IsPi && m.Researcher.UserId == userId), ct);
+            p => p.ProjectId == projectId && p.Proposal!.Members.Any(m => m.IsPi && m.Researcher!.UserId == userId), ct);
     }
 
     public Task<bool> IsAssignedReviewerAsync(int reviewId, CancellationToken ct)
     {
         var userId = user.UserId;
-        return db.Reviews.AnyAsync(r => r.ReviewId == reviewId && r.Reviewer.Researcher.UserId == userId, ct);
+        return db.Reviews.AnyAsync(r => r.ReviewId == reviewId && r.Reviewer!.Researcher!.UserId == userId, ct);
     }
 
     public Task<bool> IsAssignedToProposalAsync(int proposalId, CancellationToken ct)
@@ -56,7 +56,7 @@ public sealed class RecordAccessService(IRpmsDbContext db, ICurrentUser user) : 
         return db.Reviews.AnyAsync(
             r => r.ProposalId == proposalId
                  && r.Status != ReviewStatus.Declined
-                 && r.Reviewer.Researcher.UserId == userId,
+                 && r.Reviewer!.Researcher!.UserId == userId,
             ct);
     }
 
@@ -70,13 +70,13 @@ public sealed class RecordAccessService(IRpmsDbContext db, ICurrentUser user) : 
     {
         var userId = user.UserId;
         return db.Proposals.AnyAsync(
-            p => p.ProposalId == proposalId && p.Call.Committee.Any(c => c.UserId == userId), ct);
+            p => p.ProposalId == proposalId && p.Call!.Committee.Any(c => c.UserId == userId), ct);
     }
 
     public Task<bool> IsProjectCommitteeAsync(int projectId, CancellationToken ct)
     {
         var userId = user.UserId;
         return db.Projects.AnyAsync(
-            p => p.ProjectId == projectId && p.Proposal.Call.Committee.Any(c => c.UserId == userId), ct);
+            p => p.ProjectId == projectId && p.Proposal!.Call!.Committee.Any(c => c.UserId == userId), ct);
     }
 }
