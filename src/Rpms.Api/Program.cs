@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using FluentValidation;
+using Rpms.Api;
 using Rpms.Api.Authorization;
 using Rpms.Api.ErrorHandling;
 using Rpms.Api.OpenApi;
@@ -50,6 +51,7 @@ builder.Services
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
 builder.Services.AddRpmsErrorHandling();
+builder.Services.AddRpmsApplicationServices();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();

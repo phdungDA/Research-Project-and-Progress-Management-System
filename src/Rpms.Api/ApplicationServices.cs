@@ -1,0 +1,13 @@
+using Rpms.Application.Calls;
+
+namespace Rpms.Api;
+
+public static class ApplicationServices
+{
+    /// <summary>Registers the services of Rpms.Application that run on IRpmsDbContext only. Add one line per module.</summary>
+    public static IServiceCollection AddRpmsApplicationServices(this IServiceCollection services)
+    {
+        services.AddScoped<ICallService, CallService>();
+        return services;
+    }
+}
