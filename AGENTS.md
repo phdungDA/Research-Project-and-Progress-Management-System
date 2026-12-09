@@ -6,7 +6,7 @@ Guidance for people and AI agents writing code in this repository. Read the whol
 
 Order of precedence when sources disagree:
 
-1. `../Software Systems Integration Final Test Requirements.docx` — the assignment brief (SSI-08).
+1. The assignment brief SSI-08 (`Software Systems Integration Final Test Requirements.docx`, shared by the team, not in the repository). Its requirements are summarised in SRS sections 4.5 and 10.4; check the brief itself only when those sections are unclear.
 2. [docs/SRS.md](docs/SRS.md) — SRS V4.2: workflow, state machines, BR-01 → BR-10, ERD, 69 endpoints, 7 KPIs, 33 test cases. Diagrams are in `docs/diagrams/`. The Word copy for submission (`../RPMS_SRS_V4.2_NET10_EN.docx`) must stay in sync with it.
 3. This file (coding conventions).
 4. Existing code.
@@ -52,6 +52,8 @@ Do not use: AutoMapper (now commercially licensed; map DTOs by hand), MediatR, R
 ```
 RPMS/                          ← repository root
 ├─ RPMS.slnx
+├─ global.json              pins the .NET SDK (10.0.404, roll forward to newer feature bands)
+├─ README.md
 ├─ AGENTS.md                  ← read by Codex/Copilot; CLAUDE.md imports it for Claude Code
 ├─ CLAUDE.md
 ├─ PLAN.md
@@ -106,7 +108,7 @@ Follow this order; finish each step before the next:
 
 1. **Read the SRS:** find the endpoint row in 7.2, the transition in 2.2, the BR rules in 6.2, the permissions in 4.4, the test cases in 9.2.
 2. **Entity + EF configuration** (`Rpms.Domain`, `Rpms.Infrastructure/Configurations`): columns, keys, `UNIQUE`, `CHECK`, indexes exactly as in 5.1/5.2.
-3. **Migration:** pull the latest `develop`, tell the team, then `dotnet ef migrations add <Name>`. At most one migration per PR.
+3. **Migration:** only A creates migrations (they all change the shared `ModelSnapshot`, so parallel migrations conflict). B and C who need a column or index change send A the exact EF configuration change; A adds it in one migration and merges it. At most one migration per PR.
 4. **DTOs** (`Rpms.Contracts/<Module>`): `record` types, field names matching the JSON in 7.1.
 5. **Validator** (FluentValidation): format checks only (required, length, ranges) → 400.
 6. **Service** (`Rpms.Application/<Module>`): check record-level permission, current status, BR rules → write the data + status history in **one** `SaveChangesAsync`/transaction.
@@ -139,12 +141,12 @@ Follow this order; finish each step before the next:
 
 | Situation | HTTP | errorCode |
 |---|---|---|
-| Malformed data (FluentValidation) | 400 | `ERR_VALIDATION` (to be added to the SRS), with per-field `errors` |
+| Malformed data (FluentValidation) | 400 | `ERR_VALIDATION`, with per-field `errors` |
 | XML fails the XSD | 400 | `ERR_XML_SCHEMA_INVALID`, with `errors[]` holding `line`, `column`, `message` |
 | Not signed in / token expired | 401 | — |
 | Role lacks permission | 403 | — (Policy) |
 | Record outside the caller's scope | 403 | `ERR_FORBIDDEN_RESOURCE`, `ERR_NOT_PROJECT_PI`, `ERR_COMMITTEE_UNAUTHORIZED` |
-| Not found | 404 | `ERR_NOT_FOUND` (to be added to the SRS) |
+| Not found | 404 | `ERR_NOT_FOUND` |
 | Invalid status transition / write conflict | 409 | `ERR_INVALID_STATE_TRANSITION`, `ERR_CONCURRENCY_CONFLICT`, `ERR_COI_NOT_CONFIRMED` |
 | Business rule violation | 422 | the BR code from SRS 6.2 (`ERR_BUDGET_EXCEEDED`, `ERR_REVIEWER_COI_DETECTED`, …) |
 
@@ -222,6 +224,7 @@ Install the EF tool once: `dotnet tool install --global dotnet-ef`.
 
 - Never commit connection strings, JWT keys, Blob keys or demo passwords. Use User Secrets in development and App Settings on Azure.
 - Never paste personal data, keys or connection strings into AI tools.
+- Never use AI to produce review scores, review comments or committee decisions (SRS 10.2). In `DbInitializer` these values are written by team members by hand; an agent may write the seeding code but must leave those values for a person to fill in.
 - Whenever AI is used for significant code, record it in the `AI-Usage/` folder (prompt, output, what was kept, changed or rejected and why). Record only real cases; agents must never fabricate evidence.
 
 ## 15. Definition of Done

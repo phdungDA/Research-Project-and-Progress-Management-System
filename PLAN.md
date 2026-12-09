@@ -10,13 +10,13 @@ Daily routine:
 - Open small PRs and merge them the same day; do not keep a branch open for more than 2 days.
 - Evening: tick the finished items in this file in your own PR.
 
-Replace `A`, `B`, `C` with the members' names and GitHub accounts:
+A, B and C below refer to these members:
 
 | ID | Member | GitHub | Responsible for |
 |---|---|---|---|
-| A | _Dũng_ | _phdungDA_ | Foundation, Calls, Proposals, XML/XSD |
-| B | _Minh_ | _Minhnhie123_ | Master data, Peer review, Decisions, Final evaluation, Seed Data |
-| C | _Trường_ | _hoangtruong05_ | Project execution, Reports, WPF shell, Azure, CI |
+| A | Dũng | @phdungDA | Foundation, Calls, Proposals, XML/XSD |
+| B | Minh | @Minhnhie123 | Master data, Peer review, Decisions, Final evaluation, Seed Data |
+| C | Trường | @hoangtruong05 | Project execution, Reports, WPF shell, Azure, CI |
 
 ## Overview
 
@@ -41,14 +41,14 @@ Two team-wide gates:
 - [ ] Install NuGet packages: EF Core SqlServer + Design, Identity EntityFrameworkCore, JwtBearer, FluentValidation, Swagger UI
 - [ ] `Rpms.Domain`: every entity and status enum for the 13 core entities + 9 support tables (SRS 5.1, 5.2); B and C review the entities of their modules
 - [ ] `Rpms.Domain/ErrorCodes.cs`: every error code from SRS 6.2 and AGENTS.md section 7
-- [ ] `RpmsDbContext` + EF configuration (keys, `UNIQUE`, `CHECK`, filtered PI index, `rowversion`, enums stored as strings), `InitialCreate` migration
+- [ ] `RpmsDbContext` + EF configuration (keys, `UNIQUE`, `CHECK`, filtered PI index, `rowversion`, enums stored as strings), `InitialCreate` migration; afterwards A is the only one who adds migrations (AGENTS.md section 5)
 - [ ] Identity with `int` keys, 6 roles, 60-minute JWT, lockout after 5 failed attempts
 - [ ] Role-based authorization policies + shared record-level handlers: proposal/project member, PI, assigned Reviewer, committee of the Call
 - [ ] `IExceptionHandler` → ProblemDetails with `errorCode`, `traceId`; business exceptions
 - [ ] `IStatusHistoryService` (history written in the same transaction)
 - [ ] Shared `PagedResult<T>` and list query parameters in `Rpms.Contracts`
 - [ ] Swagger UI at `/swagger` with an Authorize button (JWT)
-- [ ] Test project: `WebApplicationFactory` ready for integration tests
+- [ ] Test project: `WebApplicationFactory` ready for integration tests (first real test replaces the template)
 
 ### Days 3–5 — Auth, Calls and Proposals API
 
@@ -107,7 +107,7 @@ Two team-wide gates:
 
 - [ ] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
 - [ ] Function computing a unit's `faculty_root` (used by BR-01)
-- [ ] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status)
+- [ ] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2)
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
@@ -157,7 +157,7 @@ Two team-wide gates:
 
 ## C — Project execution, Reports, WPF, Deployment
 
-### Days 1–2 — WPF shell and infrastructure (blocks Gate 1)
+### Days 1–2 — WPF shell and infrastructure (WPF shell blocks Gate 1; Azure and CI also finish by day 2 but do not block others)
 
 - [ ] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
 - [ ] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
