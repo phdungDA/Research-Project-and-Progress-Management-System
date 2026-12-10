@@ -1437,6 +1437,626 @@
           }
         }
       ]
+    },
+    {
+      "name": "com signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"com-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"comToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set committee",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/calls/{{callId}}/committee",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userIds\": [{{comUserId}}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Decide with one submitted review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/decisions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{comToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"outcome\": \"APPROVED\", \"rationale\": \"Postman test\", \"approvedBudget\": 90000000, \"startDate\": \"{{openDate}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"ERR_REVIEWS_INCOMPLETE\", () => pm.expect(pm.response.json().errorCode === \"ERR_REVIEWS_INCOMPLETE\").to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates rev3",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev3-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_REV\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev3UserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rev3 signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev3-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"rev3Token\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create organisation 4",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/organisations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM4-{{run}}\", \"name\": \"Postman faculty 4\", \"orgType\": \"FACULTY\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"org4\", pm.response.json().orgId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create researcher rev3",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/researchers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orgId\": {{org4}}, \"fullName\": \"Postman rev3\", \"email\": \"rev3-{{run}}@rpms.test\", \"userId\": {{rev3UserId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev3ResearcherId\", pm.response.json().researcherId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register reviewer rev3",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"researcherId\": {{rev3ResearcherId}}, \"maxQuota\": 5}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev3Id\", pm.response.json().reviewerId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign a replacement reviewer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewerIds\": [{{rev3Id}}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"review3\", pm.response.json()[0].reviewId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replacement confirms no COI",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review3}}/accept",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev3Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replacement saves scores",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review3}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev3Token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"scores\": [{\"criterionId\": {{c1}}, \"score\": 9}, {\"criterionId\": {{c2}}, \"score\": 8}, {\"criterionId\": {{c3}}, \"score\": 4}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replacement submits",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review3}}/submit",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev3Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Committee reads scores",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/decisions",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{comToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"average of 2 reviews\", () => pm.expect(pm.response.json().rounds[0].averageScore === 80.25).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Committee approves",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/decisions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{comToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"outcome\": \"APPROVED\", \"rationale\": \"Postman test\", \"approvedBudget\": 90000000, \"startDate\": \"{{openDate}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"projectId\", pm.response.json().projectId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI reads the decision",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/decisions",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"blind review\", () => pm.expect(pm.response.json().rounds[0].reviews.every(r => r.reviewerName === null)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI lists projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects?callId={{callId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"1 project\", () => pm.expect(pm.response.json().totalCount === 1).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI opens the project",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"approved budget\", () => pm.expect(pm.response.json().project.approvedBudget === 90000000).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviewer cannot list projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
