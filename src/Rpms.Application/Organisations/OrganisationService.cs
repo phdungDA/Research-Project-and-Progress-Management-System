@@ -84,12 +84,14 @@ public sealed class OrganisationService(IRpmsDbContext db) : IOrganisationServic
                 throw Invalid("ParentOrgId", $"Unit {parentId} does not exist.");
             }
 
-            // Walking up from the new parent must not come back to this unit.
+            // Walking up from the new parent must reach the root without meeting this unit or looping
+            // (two edits at the same moment could have left a loop in the data).
+            var visited = new HashSet<int>();
             for (int? id = parentId; id is not null; id = parents[id.Value])
             {
-                if (id == unit.OrgId)
+                if (id == unit.OrgId || !visited.Add(id.Value))
                 {
-                    throw Invalid("ParentOrgId", "A unit cannot be placed under itself or one of its own sub-units.");
+                    throw Invalid("ParentOrgId", "A unit cannot be placed under itself, one of its own sub-units or a loop of units.");
                 }
             }
         }

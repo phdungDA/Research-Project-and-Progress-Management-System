@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Rpms.Contracts.Common;
 using Rpms.Contracts.Organisations;
 using Rpms.Contracts.Researchers;
@@ -49,6 +50,23 @@ public class MasterDataEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rp
         await AssertProblemAsync(await office.PutAsJsonAsync(
                 $"{Organisations}/{int.MaxValue}", new OrganisationRequest(Code(), "X", "FACULTY")),
             HttpStatusCode.NotFound, ErrorCodes.NotFound);
+    }
+
+    [Fact(Timeout = 30_000)]
+    public async Task A_cycle_left_in_the_data_does_not_hang_the_parent_check()
+    {
+        var office = (await _world.AccountAsync(Roles.ResearchOffice)).Client;
+        var first = await _world.UnitAsync();
+        var second = await _world.UnitAsync(parentId: first);
+        var third = await _world.UnitAsync();
+        // Two edits at the same moment could each pass the check and together close a loop.
+        await _world.DbAsync(db => db.Organisations.Where(o => o.OrgId == first)
+            .ExecuteUpdateAsync(u => u.SetProperty(o => o.ParentOrgId, second)));
+
+        var response = await office.PutAsJsonAsync(
+            $"{Organisations}/{third}", new OrganisationRequest(Code(), "Third", "LAB", first));
+
+        await AssertValidationAsync(response, "parentOrgId");
     }
 
     [Fact]
