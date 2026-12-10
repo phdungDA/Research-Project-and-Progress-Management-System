@@ -297,7 +297,10 @@ public sealed class ReviewService(
             row.ReviewId, row.ProposalId, row.ProposalTitle, row.CallCode, row.RoundNo,
             named ? row.ReviewerId : null, named ? row.ReviewerName : null,
             EnumText.ToApi(row.Status), row.AssignedAt, row.DueDate, row.CoiConfirmedAt, row.SubmittedAt, row.TotalScore,
-            row.Recommendation is { } value ? EnumText.ToApi(value) : null);
+            // The recommendation of a draft belongs to its reviewer only, like its scores and comments.
+            row.Recommendation is { } value && (row.Status == ReviewStatus.Submitted || IsOwn(row))
+                ? EnumText.ToApi(value)
+                : null);
     }
 
     /// <summary>Call only after the caller's right to this review has been checked.</summary>
