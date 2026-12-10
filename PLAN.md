@@ -67,14 +67,14 @@ Two team-wide gates:
 - [x] `PUT /calls/{id}/committee` (DRAFT or PUBLISHED)
 - [x] `PATCH /calls/{id}/publish` — BR-06 weights sum to 100, BR-04 (1)
 - [x] `PATCH /calls/{id}/close`
-- [ ] `GET /proposals` (filtered to the caller's scope, SRS 4.4)
-- [ ] `GET /proposals/{id}`
-- [ ] `POST /proposals` — a creator with ROLE_PI becomes the PI; a Researcher must pick a PI
-- [ ] `PUT /proposals/{id}` (including keywords, milestone plan, budget items; DRAFT / REVISION_REQUIRED only)
-- [ ] `DELETE /proposals/{id}` (DRAFT only, PI only)
-- [ ] `PUT /proposals/{id}/members` — BR-02: at most 1 PI, the PI must hold ROLE_PI
-- [ ] `POST /proposals/{id}/submit` — BR-02, BR-03 (1), BR-04 (2) in Vietnam time; resubmission increments `round_no`
-- [ ] `POST /proposals/{id}/cancel` (DRAFT / SUBMITTED)
+- [x] `GET /proposals` (filtered to the caller's scope, SRS 4.4)
+- [x] `GET /proposals/{id}`
+- [x] `POST /proposals` — a creator with ROLE_PI becomes the PI; a Researcher must pick a PI
+- [x] `PUT /proposals/{id}` (including keywords, milestone plan, budget items; DRAFT / REVISION_REQUIRED only)
+- [x] `DELETE /proposals/{id}` (DRAFT only, PI only)
+- [x] `PUT /proposals/{id}/members` — BR-02: at most 1 PI, the PI must hold ROLE_PI
+- [x] `POST /proposals/{id}/submit` — BR-02, BR-03 (1), BR-04 (2) in Vietnam time; resubmission increments `round_no`
+- [x] `POST /proposals/{id}/cancel` (DRAFT / SUBMITTED)
 
 ### Days 6–8 — XML and screens
 

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Infrastructure.Persistence;
@@ -19,8 +20,12 @@ public sealed class RpmsApiFactory : WebApplicationFactory<Program>, IAsyncLifet
 
     public string AdminPassword { get; } = $"Aa1{Convert.ToHexString(RandomNumberGenerator.GetBytes(12))}";
 
+    /// <summary>The API's clock. Real time unless a test sets <see cref="TestClock.Now"/>; reset it afterwards.</summary>
+    public TestClock Clock { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Rpms",
             $@"Server=(localdb)\MSSQLLocalDB;Database={_databaseName};Trusted_Connection=True;TrustServerCertificate=True");
@@ -40,4 +45,11 @@ public sealed class RpmsApiFactory : WebApplicationFactory<Program>, IAsyncLifet
 
         await base.DisposeAsync();
     }
+}
+
+public sealed class TestClock : TimeProvider
+{
+    public DateTimeOffset? Now { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => Now ?? System.GetUtcNow();
 }

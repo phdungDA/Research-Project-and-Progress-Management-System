@@ -126,7 +126,7 @@ public class DataLayerTests(RpmsApiFactory factory) : IClassFixture<RpmsApiFacto
             Assert.False(await outsider.IsProposalMemberAsync(s.ProposalId, default));
 
             var forbidden = await Assert.ThrowsAsync<ForbiddenException>(() => member.EnsureProposalPiAsync(s.ProposalId, default));
-            Assert.Equal(ErrorCodes.ForbiddenResource, forbidden.ErrorCode);
+            Assert.Equal(ErrorCodes.NotProjectPi, forbidden.ErrorCode);
             var outside = await Assert.ThrowsAsync<ForbiddenException>(() => outsider.EnsureProposalMemberAsync(s.ProposalId, default));
             Assert.Equal(ErrorCodes.ForbiddenResource, outside.ErrorCode);
         }
