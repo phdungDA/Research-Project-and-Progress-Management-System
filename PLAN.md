@@ -89,6 +89,7 @@ Two team-wide gates:
 - [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
 - [ ] SCR-01 Sign-in & User administration
 - [ ] `GET /history?entityType=&entityId=` (permission follows the source record)
+- [ ] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in `tests/Rpms.Tests/api/RPMS.postman_collection.json`, in business-workflow order (right after `GET /history`, before the WPF screens)
 - [ ] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
 
 ### Days 11–14 — Tests, evidence, submission
@@ -205,7 +206,8 @@ Two team-wide gates:
 ### Days 11–14 — Tests, evidence, submission
 
 - [ ] Deploy the API + migrations + Seed to Azure; WPF Release build on GitHub Releases
-- [ ] Postman collection + Azure environment, run with Newman in GitHub Actions
+- [ ] Postman collection + Azure environment, run with Newman in GitHub Actions (each member adds the requests of their own modules as they finish them; C assembles them and runs the collection against Azure)
+- [ ] API test evidence from real runs against the deployed URL: Newman report and result screenshots
 - [ ] Evidence for E2E-01, E2E-02, E2E-03
 - [ ] Go through the submission checklist (end of this file)
 - [ ] Rehearse viva questions on modules A and B
@@ -241,6 +243,7 @@ Check progress at the end of day 5 and day 8. If a member is more than one day b
 - [ ] All 33 test cases TC-01 → TC-33 covered by tests or Postman
 - [ ] The 3 XML samples give the expected results; the database is unchanged on errors
 - [ ] Evidence for E2E-01 → E2E-04
+- [ ] API test collection and evidence (required by the brief): `tests/Rpms.Tests/api/` holds the Postman collection, the environment file, the Newman report and result screenshots from a run against Azure
 - [ ] `AI-Usage/` holds at least 3 real cases where AI suggestions were corrected or rejected
 - [ ] Demo account passwords are in the handover document, not in the report or the repository
 - [ ] All 3 members have rehearsed answering questions on the other two modules
