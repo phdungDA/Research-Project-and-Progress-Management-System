@@ -113,22 +113,22 @@ Two team-wide gates:
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
-- [ ] `GET /organisations`
-- [ ] `POST /organisations`
-- [ ] `PUT /organisations/{id}`
-- [ ] `GET /researchers`
-- [ ] `GET /researchers/{id}`
-- [ ] `POST /researchers`
-- [ ] `PUT /researchers/{id}`
-- [ ] `GET /reviewers`
-- [ ] `POST /reviewers`
-- [ ] `POST /proposals/{id}/reviewers` — list of ≥ 2 on first assignment, BR-01, BR-07, move to UNDER_REVIEW in the same transaction
-- [ ] `GET /reviews` (my reviews / the RO's view)
-- [ ] `GET /reviews/{id}` (a Reviewer sees only their own)
-- [ ] `POST /reviews/{id}/accept` (sets `coi_confirmed_at`)
-- [ ] `PUT /reviews/{id}/scores` (requires `coi_confirmed_at`)
-- [ ] `POST /reviews/{id}/submit` — compute `total_score` per SRS 6.3
-- [ ] `POST /reviews/{id}/decline` — a COI reason creates a `COI_Declaration`
+- [x] `GET /organisations`
+- [x] `POST /organisations`
+- [x] `PUT /organisations/{id}`
+- [x] `GET /researchers`
+- [x] `GET /researchers/{id}`
+- [x] `POST /researchers`
+- [x] `PUT /researchers/{id}`
+- [x] `GET /reviewers`
+- [x] `POST /reviewers`
+- [x] `POST /proposals/{id}/reviewers` — list of ≥ 2 on first assignment, BR-01, BR-07, move to UNDER_REVIEW in the same transaction
+- [x] `GET /reviews` (my reviews / the RO's view)
+- [x] `GET /reviews/{id}` (a Reviewer sees only their own)
+- [x] `POST /reviews/{id}/accept` (sets `coi_confirmed_at`)
+- [x] `PUT /reviews/{id}/scores` (requires `coi_confirmed_at`)
+- [x] `POST /reviews/{id}/submit` — compute `total_score` per SRS 6.3
+- [x] `POST /reviews/{id}/decline` — a COI reason creates a `COI_Declaration`
 
 ### Days 6–8 — Decisions and project creation
 
