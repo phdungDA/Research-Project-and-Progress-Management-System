@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Rpms.Application.Common;
 using Rpms.Domain.Budgets;
@@ -72,6 +73,10 @@ public class RpmsDbContext(DbContextOptions<RpmsDbContext> options)
         ApplyRpmsConventions(builder);
     }
 
+    /// <summary>Timestamps are stored as UTC; DATETIME2 drops the kind, so restore it for the "Z" suffix (SRS 7.1).</summary>
+    private static readonly ValueConverter<DateTime, DateTime> UtcDateTimeConverter =
+        new(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
     /// <summary>
     /// Conventions for the business tables (not the Identity tables):
     /// snake_case columns, enums as upper snake case strings, money as DECIMAL(18,2), RESTRICT deletes.
@@ -95,6 +100,10 @@ public class RpmsDbContext(DbContextOptions<RpmsDbContext> options)
                     property.SetValueConverter((Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter)Activator.CreateInstance(converterType)!);
                     property.SetMaxLength(30);
                     property.SetIsUnicode(false);
+                }
+                else if (clrType == typeof(DateTime))
+                {
+                    property.SetValueConverter(UtcDateTimeConverter);
                 }
                 else if (clrType == typeof(decimal) && property.GetPrecision() is null)
                 {

@@ -1,4 +1,5 @@
 using Rpms.Application.Calls;
+using Rpms.Application.Proposals;
 
 namespace Rpms.Api;
 
@@ -8,6 +9,7 @@ public static class ApplicationServices
     public static IServiceCollection AddRpmsApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<ICallService, CallService>();
+        services.AddScoped<IProposalService, ProposalService>();
         return services;
     }
 }

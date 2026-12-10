@@ -53,7 +53,7 @@ public static class RecordAccessExtensions
     {
         if (!await access.IsProposalPiAsync(proposalId, ct))
         {
-            throw new ForbiddenException($"Only the PI of proposal {proposalId} may do this.");
+            throw new ForbiddenException($"Only the PI of proposal {proposalId} may do this.", ErrorCodes.NotProjectPi);
         }
     }
 
