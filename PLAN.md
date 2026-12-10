@@ -106,9 +106,9 @@ Two team-wide gates:
 
 ### Days 1–2 — Master data and Seed Data
 
-- [ ] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
-- [ ] Function computing a unit's `faculty_root` (used by BR-01)
-- [ ] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2)
+- [x] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
+- [x] Function computing a unit's `faculty_root` (used by BR-01)
+- [x] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2) — [docs/seed-data.md](docs/seed-data.md)
 - [ ] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
