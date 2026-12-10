@@ -211,6 +211,9 @@ public class ReviewsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsA
         // The office sees that the review exists, but not the draft.
         var seenByOffice = await ReadAsync<ReviewDetailResponse>(await s.Office.Client.GetAsync($"/api/v1/reviews/{review}"));
         Assert.All(seenByOffice.Criteria, c => Assert.Null(c.Score));
+        await ReadAsync<ReviewDetailResponse>(await SaveAsync(s.First, review, Draft(s.Criteria, 5)));
+        var draftForOffice = await ReadAsync<ReviewDetailResponse>(await s.Office.Client.GetAsync($"/api/v1/reviews/{review}"));
+        Assert.Null(draftForOffice.Review.Recommendation);
 
         await ReadAsync<ReviewDetailResponse>(await SaveAsync(s.First, review, Draft(s.Criteria, 8, 7, 4)));
         var submitted = await ReadAsync<ReviewDetailResponse>(await SubmitAsync(s.First, review));
