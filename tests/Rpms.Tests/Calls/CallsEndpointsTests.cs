@@ -25,7 +25,7 @@ public class CallsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsApi
 
     private static string NewPassword() => $"Aa1{Convert.ToHexString(RandomNumberGenerator.GetBytes(8))}";
 
-    private static string NewCode() => $"CALL-{Guid.NewGuid():N}"[..20];
+    private static string NewCode() => $"CALL-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
 
     private sealed record Account(int UserId, string Email, string Password);
 

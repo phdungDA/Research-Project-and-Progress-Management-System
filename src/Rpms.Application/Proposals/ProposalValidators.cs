@@ -15,7 +15,8 @@ public static class ProposalRules
     public const int MaxMembers = 20;
     private const string CodePattern = "^[A-Z0-9][A-Z0-9\\-_]{1,49}$";
 
-    public static void Title<T>(this IRuleBuilder<T, string> rule) => rule.NotEmpty().Length(10, 300);
+    public static void Title<T>(this IRuleBuilder<T, string> rule) => rule.NotEmpty()
+        .Must(t => t is null || t.Trim().Length is >= 10 and <= 300).WithMessage("'Title' must have 10 to 300 characters.");
 
     public static void ResearchFieldText<T>(this IRuleBuilder<T, string> rule) =>
         rule.NotEmpty().Must(v => EnumText.TryParse<ResearchField>(v, out _))

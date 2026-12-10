@@ -13,12 +13,13 @@ using Rpms.Domain.Researchers;
 
 namespace Rpms.Application.Proposals;
 
-public sealed class ProposalService(
+public sealed partial class ProposalService(
     IRpmsDbContext db,
     ICurrentUser user,
     IRecordAccessService access,
     IUserDirectory userDirectory,
     IStatusHistoryService history,
+    IProposalXml proposalXml,
     TimeProvider clock) : IProposalService
 {
     /// <summary>Vietnam has no daylight saving time, so a fixed offset is exact (BR-04).</summary>
@@ -140,42 +141,51 @@ public sealed class ProposalService(
 
         var pi = await ResolvePiAsync(creator, request.PiResearcherId, ct);
 
-        var now = clock.GetUtcNow().UtcDateTime;
-        var proposal = new Proposal
-        {
-            CallId = call.CallId,
-            OrgId = pi.OrgId,
-            Title = request.Title.Trim(),
-            ResearchField = ParseField(request.ResearchField),
-            DurationMonths = request.DurationMonths,
-            RequestedBudget = request.BudgetItems.Sum(i => i.Amount),
-            Status = ProposalStatus.Draft,
-            RoundNo = 1,
-            CreatedAt = now,
-            UpdatedAt = now,
-            Members = [new ProposalMember { ResearcherId = pi.ResearcherId, IsPi = true }],
-            Keywords = request.Keywords.Select(k => new ProposalKeyword { Keyword = k.Trim() }).ToList(),
-            Milestones = request.Milestones
-                .Select(m => new ProposalMilestone { Code = m.Code, Title = m.Title.Trim(), TargetMonth = m.TargetMonth })
-                .ToList(),
-            BudgetItems = request.BudgetItems
-                .Select(i => new ProposalBudgetItem { Category = ParseCategory(i.Category), Amount = i.Amount })
-                .ToList(),
-        };
+        var proposal = NewDraft(call.CallId, pi.OrgId, request);
+        proposal.Members = [new ProposalMember { ResearcherId = pi.ResearcherId, IsPi = true }];
         if (pi.ResearcherId != creator.ResearcherId)
         {
             proposal.Members.Add(new ProposalMember { ResearcherId = creator.ResearcherId, IsPi = false });
         }
 
-        // The proposal id is only known after the first save, so the history row needs a transaction.
+        await SaveNewAsync(proposal, "Created", ct);
+        return await LoadDetailAsync(proposal.ProposalId, ct);
+    }
+
+    private Proposal NewDraft(int callId, int orgId, CreateProposalRequest content)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        return new Proposal
+        {
+            CallId = callId,
+            OrgId = orgId,
+            Title = content.Title.Trim(),
+            ResearchField = ParseField(content.ResearchField),
+            DurationMonths = content.DurationMonths,
+            RequestedBudget = content.BudgetItems.Sum(i => i.Amount),
+            Status = ProposalStatus.Draft,
+            RoundNo = 1,
+            CreatedAt = now,
+            UpdatedAt = now,
+            Keywords = content.Keywords.Select(k => new ProposalKeyword { Keyword = k.Trim() }).ToList(),
+            Milestones = content.Milestones
+                .Select(m => new ProposalMilestone { Code = m.Code, Title = m.Title.Trim(), TargetMonth = m.TargetMonth })
+                .ToList(),
+            BudgetItems = content.BudgetItems
+                .Select(i => new ProposalBudgetItem { Category = ParseCategory(i.Category), Amount = i.Amount })
+                .ToList(),
+        };
+    }
+
+    /// <summary>The proposal id is only known after the first save, so the history row needs a transaction.</summary>
+    private async Task SaveNewAsync(Proposal proposal, string note, CancellationToken ct)
+    {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         db.Proposals.Add(proposal);
         await db.SaveChangesAsync(ct);
-        history.Record<ProposalStatus>(WorkflowEntityType.Proposal, proposal.ProposalId, null, ProposalStatus.Draft, "Created");
+        history.Record<ProposalStatus>(WorkflowEntityType.Proposal, proposal.ProposalId, null, ProposalStatus.Draft, note);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-
-        return await LoadDetailAsync(proposal.ProposalId, ct);
     }
 
     public async Task<ProposalDetailResponse> UpdateAsync(int proposalId, UpdateProposalRequest request, CancellationToken ct)
