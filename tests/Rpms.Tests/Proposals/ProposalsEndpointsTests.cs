@@ -85,7 +85,7 @@ public class ProposalsEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rpm
     {
         var ro = (await PersonAsync([Roles.ResearchOffice], researcher: false)).Client;
         var created = await ro.PostAsJsonAsync("/api/v1/calls", new CallRequest(
-            $"CALL-{Guid.NewGuid():N}"[..20], "Institutional research call", 2026,
+            $"CALL-{Guid.NewGuid():N}"[..20].ToUpperInvariant(), "Institutional research call", 2026,
             open ?? VietnamToday.AddDays(-10), close ?? VietnamToday.AddDays(10), maxBudget));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var callId = (await created.Content.ReadFromJsonAsync<CallDetailResponse>())!.CallId;

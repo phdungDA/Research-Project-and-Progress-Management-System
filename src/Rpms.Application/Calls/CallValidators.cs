@@ -26,8 +26,8 @@ public sealed class CallRequestValidator : AbstractValidator<CallRequest>
 {
     public CallRequestValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(50).Matches("^[A-Za-z0-9._-]+$")
-            .WithMessage("'Code' may only contain letters, digits, '.', '_' and '-'.");
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(50).Matches("^[A-Z0-9][A-Z0-9\\-_]{1,49}$")
+            .WithMessage("'Code' needs 2 to 50 upper-case letters, digits, '-' or '_' (as in proposal_metadata.xsd).");
         RuleFor(x => x.Title).NotEmpty().MaximumLength(300);
         RuleFor(x => x.FiscalYear).InclusiveBetween(2000, 2100);
         RuleFor(x => x.OpenDate).NotEqual(default(DateOnly)).WithMessage("'Open Date' is required.");

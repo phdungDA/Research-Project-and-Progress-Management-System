@@ -18,6 +18,15 @@ public interface IProposalService
     /// <summary>Creates a DRAFT proposal in a PUBLISHED call.</summary>
     Task<ProposalDetailResponse> CreateAsync(CreateProposalRequest request, CancellationToken ct);
 
+    /// <summary>
+    /// Creates a DRAFT proposal from an XML file: XSD (400 with every error) → business checks (422/403/404/409) →
+    /// one transaction. Nothing is written when anything fails (SRS 7.3, TC-15).
+    /// </summary>
+    Task<ProposalDetailResponse> ImportXmlAsync(Stream xml, CancellationToken ct);
+
+    /// <summary>RO exports any proposal; Researcher and PI their own.</summary>
+    Task<ProposalXmlFile> ExportXmlAsync(int proposalId, CancellationToken ct);
+
     /// <summary>A member edits the content while DRAFT or REVISION_REQUIRED.</summary>
     Task<ProposalDetailResponse> UpdateAsync(int proposalId, UpdateProposalRequest request, CancellationToken ct);
 

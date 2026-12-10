@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Application.Auth;
 using Rpms.Application.Users;
+using Rpms.Application.Proposals;
+using Rpms.Infrastructure.Xml;
 using Rpms.Application.Common;
 using Rpms.Application.History;
 using Rpms.Infrastructure.Identity;
@@ -18,6 +20,7 @@ public static class DependencyInjection
         services.AddDbContext<RpmsDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IRpmsDbContext>(sp => sp.GetRequiredService<RpmsDbContext>());
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IProposalXml, ProposalXml>();
         return services;
     }
 
