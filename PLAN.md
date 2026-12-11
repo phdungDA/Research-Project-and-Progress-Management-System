@@ -161,13 +161,13 @@ Two team-wide gates:
 
 ### Days 1–2 — WPF shell and infrastructure (WPF shell blocks Gate 1; Azure and CI also finish by day 2 but do not block others)
 
-- [ ] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
-- [ ] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
-- [ ] Sign-in screen (the UI part of SCR-01; A adds user administration)
-- [ ] `ApiBaseUrl` in `appsettings.json`
+- [x] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
+- [x] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
+- [x] Sign-in screen (the UI part of SCR-01; A adds user administration)
+- [x] `ApiBaseUrl` in `appsettings.json`
 - [ ] Azure: App Service (.NET 10), Azure SQL, Storage Account (private container)
 - [ ] GitHub Actions on `windows-latest` (the solution contains the WPF project, which does not build on Linux runners): build + test on every PR; deploy the API on merge to `main`
-- [ ] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
+- [x] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
 
 ### Days 3–5 — Milestones and budget API (after Gate 1, tested on the 2 seeded ACTIVE projects)
 
