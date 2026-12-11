@@ -147,6 +147,13 @@ public sealed class ResearcherService(IRpmsDbContext db, IUserDirectory userDire
             }
         }
 
+        // The link is what makes the account a member (or the PI) of its proposals and projects.
+        if (request.UserId is null && researcher.UserId is not null
+            && await db.ProposalMembers.AnyAsync(x => x.ResearcherId == id, ct))
+        {
+            throw Invalid("UserId", "This researcher is a member of a proposal, so the account cannot be unlinked.");
+        }
+
         // A registered reviewer must keep an account that can review.
         if (id != 0 && request.UserId != researcher.UserId
             && await db.Reviewers.AnyAsync(r => r.ResearcherId == id, ct)

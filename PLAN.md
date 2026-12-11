@@ -132,11 +132,11 @@ Two team-wide gates:
 
 ### Days 6–8 — Decisions and project creation
 
-- [ ] `GET /proposals/{id}/decisions` (score per review, round average)
-- [ ] `POST /proposals/{id}/decisions` — BR-05, BR-08; APPROVED requires `approvedBudget`, `startDate`
-- [ ] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
-- [ ] `GET /projects`
-- [ ] `GET /projects/{id}`
+- [x] `GET /proposals/{id}/decisions` (score per review, round average)
+- [x] `POST /proposals/{id}/decisions` — BR-05, BR-08; APPROVED requires `approvedBudget`, `startDate`
+- [x] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
+- [x] `GET /projects`
+- [x] `GET /projects/{id}`
 - [ ] SCR-04 Reviewer assignment & Peer review
 
 ### Days 9–10 — Final evaluation and full Seed Data

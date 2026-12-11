@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Rpms.Contracts.Common;
+using Rpms.Contracts.Decisions;
 using Rpms.Contracts.Reviews;
 using Rpms.Domain;
+using Rpms.Domain.Calls;
 using Rpms.Domain.Decisions;
 using Rpms.Domain.Enums;
 using Rpms.Domain.Proposals;
@@ -170,6 +172,43 @@ public class ReviewsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsA
         await AssertValidationAsync(await AssignAsync(s.Office, submitted, s.First.ReviewerId, int.MaxValue), "reviewerIds");
     }
 
+    [Fact]
+    public async Task Coi_uses_the_current_unit_of_the_pi() // BR-01 (2)
+    {
+        var s = await SetupAsync();
+        var newFaculty = await _world.UnitAsync();
+        await _world.DbAsync(db => db.Researchers.Where(r => r.ResearcherId == s.Pi.ResearcherId)
+            .ExecuteUpdateAsync(u => u.SetProperty(r => r.OrgId, newFaculty)));
+        var colleague = await _world.ReviewerAsync(newFaculty);
+
+        await AssertProblemAsync(await AssignAsync(s.Office, s.ProposalId, s.First.ReviewerId, colleague.ReviewerId),
+            HttpStatusCode.UnprocessableEntity, ErrorCodes.ReviewerCoiDetected);
+        Assert.Equal(0, await _world.ReviewCountAsync(s.ProposalId));
+    }
+
+    [Fact]
+    public async Task Assignments_made_at_the_same_moment_cannot_exceed_max_quota() // BR-07
+    {
+        var s = await SetupAsync();
+        var busy = await _world.ReviewerAsync(await _world.UnitAsync(), maxQuota: 1);
+        var proposals = new List<int>();
+        for (var i = 0; i < 6; i++)
+        {
+            proposals.Add(await _world.ProposalAsync(
+                s.CallId, s.PiFaculty, s.Pi.ResearcherId, ProposalStatus.UnderReview));
+        }
+
+        var responses = await Task.WhenAll(proposals.Select(id => AssignAsync(s.Office, id, busy.ReviewerId)));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
+        foreach (var refused in responses.Where(r => r.StatusCode != HttpStatusCode.Created))
+        {
+            await AssertProblemAsync(refused, HttpStatusCode.UnprocessableEntity, ErrorCodes.ReviewerQuota);
+        }
+
+        Assert.Equal(1, await _world.DbAsync(db => db.Reviews.CountAsync(r => r.ReviewerId == busy.ReviewerId)));
+    }
+
     // ---- the reviewer ----
 
     [Fact]
@@ -304,5 +343,64 @@ public class ReviewsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsA
         Assert.Equal("Test comment", forPi.Comments);
         var list = await ReadAsync<PagedResult<ReviewSummaryResponse>>(await s.Pi.Client.GetAsync("/api/v1/reviews"));
         Assert.Equal(review, Assert.Single(list.Items).ReviewId); // the unsubmitted review stays hidden
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_proposal_member_on_the_committee_gets_no_committee_view(bool isPi) // SRS 4.4, blind review
+    {
+        var s = await SetupAsync();
+        var member = await _world.AccountAsync(
+            Roles.PrincipalInvestigator, s.PiFaculty, secondRole: Roles.Committee);
+        await _world.DbAsync(async db =>
+        {
+            db.CallCommittees.Add(new CallCommittee { CallId = s.CallId, UserId = member.UserId });
+            if (isPi)
+            {
+                await db.ProposalMembers.Where(m => m.ProposalId == s.ProposalId).ExecuteDeleteAsync();
+            }
+
+            db.ProposalMembers.Add(new ProposalMember
+            {
+                ProposalId = s.ProposalId, ResearcherId = member.ResearcherId, IsPi = isPi,
+            });
+            return await db.SaveChangesAsync();
+        });
+        var (review, _) = await AssignBothAsync(s);
+        await ReadAsync<ReviewDetailResponse>(await AcceptAsync(s.First, review));
+        await ReadAsync<ReviewDetailResponse>(await SaveAsync(s.First, review, Draft(s.Criteria, 8, 7, 4)));
+        await ReadAsync<ReviewDetailResponse>(await SubmitAsync(s.First, review));
+        var url = $"/api/v1/reviews/{review}";
+        var decisionsUrl = $"/api/v1/proposals/{s.ProposalId}/decisions";
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await member.Client.GetAsync(url)).StatusCode);
+        var list = await ReadAsync<PagedResult<ReviewSummaryResponse>>(
+            await member.Client.GetAsync($"/api/v1/reviews?proposalId={s.ProposalId}"));
+        Assert.Empty(list.Items);
+        var decisions = await member.Client.GetAsync(decisionsUrl);
+        if (!isPi)
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, decisions.StatusCode);
+            return;
+        }
+
+        Assert.Empty((await ReadAsync<ProposalDecisionsResponse>(decisions)).Rounds);
+
+        await _world.DbAsync(db =>
+        {
+            db.Decisions.Add(new Decision
+            {
+                ProposalId = s.ProposalId, RoundNo = 1, CommitteeUserId = s.Committee.UserId,
+                Outcome = DecisionOutcome.Rejected, DecidedAt = DateTime.UtcNow,
+            });
+            return db.SaveChangesAsync();
+        });
+
+        var detail = await ReadAsync<ReviewDetailResponse>(await member.Client.GetAsync(url));
+        Assert.True(detail.Review.ReviewerId is null && detail.Review.ReviewerName is null);
+        var round = Assert.Single(
+            (await ReadAsync<ProposalDecisionsResponse>(await member.Client.GetAsync(decisionsUrl))).Rounds);
+        Assert.All(round.Reviews, r => Assert.True(r.ReviewerId is null && r.ReviewerName is null));
     }
 }

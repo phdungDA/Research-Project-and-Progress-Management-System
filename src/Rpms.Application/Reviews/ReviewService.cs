@@ -55,10 +55,10 @@ public sealed class ReviewService(
             throw Invalid("DueDate", "'Due Date' must not be in the past.");
         }
 
-        await EnsureAssignableAsync(proposal, ids, ct);
-
         // One transaction: the whole list or nothing, and the review ids are needed for the history (BR-07).
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await LockReviewersAsync(ids, ct);
+        await EnsureAssignableAsync(proposal, ids, ct);
         var reviews = ids.Select(id => new Review
         {
             ProposalId = proposalId,
@@ -94,6 +94,20 @@ public sealed class ReviewService(
         return rows.Select(ToSummary).ToList();
     }
 
+    /// <summary>
+    /// Holds a write lock on each reviewer row until the transaction ends, so assignments of the same reviewer run one
+    /// after another and each counts the open reviews left by the one before (BR-07). The update changes nothing;
+    /// ids are locked in order so two lists cannot deadlock each other.
+    /// </summary>
+    private async Task LockReviewersAsync(IReadOnlyList<int> ids, CancellationToken ct)
+    {
+        foreach (var id in ids.Order())
+        {
+            await db.Reviewers.Where(r => r.ReviewerId == id)
+                .ExecuteUpdateAsync(u => u.SetProperty(r => r.MaxQuota, r => r.MaxQuota), ct);
+        }
+    }
+
     /// <summary>BR-01 and BR-07 for every reviewer of the list; the first failure rejects the whole list.</summary>
     private async Task EnsureAssignableAsync(Proposal proposal, IReadOnlyList<int> ids, CancellationToken ct)
     {
@@ -108,7 +122,10 @@ public sealed class ReviewService(
         }
 
         var units = await db.Organisations.AsNoTracking().ToDictionaryAsync(o => o.OrgId, ct);
-        var piFaculty = FacultyRoot.Of(proposal.OrgId, units);
+        // BR-01 (2) is about where the PI works now; Proposal.OrgId is their unit when the proposal was created.
+        var piUnit = await db.ProposalMembers.Where(m => m.ProposalId == proposalId && m.IsPi)
+            .Select(m => m.Researcher!.OrgId).SingleAsync(ct);
+        var piFaculty = FacultyRoot.Of(piUnit, units);
         var memberIds = await db.ProposalMembers.Where(m => m.ProposalId == proposalId)
             .Select(m => m.ResearcherId).ToListAsync(ct);
         var declared = await db.CoiDeclarations.Where(c => c.ProposalId == proposalId && ids.Contains(c.ReviewerId))
@@ -218,8 +235,8 @@ public sealed class ReviewService(
     }
 
     /// <summary>
-    /// SRS 4.4: RO all; Reviewer own; Committee own calls; PI the submitted reviews of their own proposals once
-    /// the committee has decided that round.
+    /// SRS 4.4: RO all; Reviewer own; Committee own calls except proposals they are a member of; PI the submitted
+    /// reviews of their own proposals once the committee has decided that round.
     /// </summary>
     private IQueryable<Review> VisibleReviews()
     {
@@ -236,7 +253,8 @@ public sealed class ReviewService(
 
         return reviews.Where(r =>
             (reviewer && r.Reviewer!.Researcher!.UserId == userId)
-            || (committee && r.Proposal!.Call!.Committee.Any(c => c.UserId == userId))
+            || (committee && r.Proposal!.Call!.Committee.Any(c => c.UserId == userId)
+                          && !r.Proposal.Members.Any(m => m.Researcher!.UserId == userId))
             || (pi && r.Status == ReviewStatus.Submitted
                    && r.Proposal!.Members.Any(m => m.IsPi && m.Researcher!.UserId == userId)
                    && db.Decisions.Any(d => d.ProposalId == r.ProposalId && d.RoundNo == r.RoundNo)));
@@ -276,7 +294,8 @@ public sealed class ReviewService(
             ReviewerId = r.ReviewerId,
             ReviewerName = r.Reviewer!.Researcher!.FullName,
             ReviewerUserId = r.Reviewer.Researcher.UserId,
-            OnCommittee = committee && r.Proposal.Call.Committee.Any(c => c.UserId == userId),
+            OnCommittee = committee && r.Proposal.Call.Committee.Any(c => c.UserId == userId)
+                          && !r.Proposal.Members.Any(m => m.Researcher!.UserId == userId),
             Status = r.Status,
             AssignedAt = r.AssignedAt,
             DueDate = r.DueDate,
