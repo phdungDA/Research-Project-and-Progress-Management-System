@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Rpms.Application.Common;
+using Rpms.Application.History;
 using Rpms.Contracts.Common;
 using Rpms.Contracts.Projects;
 using Rpms.Domain;
@@ -8,7 +9,12 @@ using Rpms.Domain.Projects;
 
 namespace Rpms.Application.Projects;
 
-public sealed class ProjectService(IRpmsDbContext db, ICurrentUser user) : IProjectService
+public sealed partial class ProjectService(
+    IRpmsDbContext db,
+    ICurrentUser user,
+    IRecordAccessService access,
+    IStatusHistoryService history,
+    TimeProvider clock) : IProjectService
 {
     public async Task<PagedResult<ProjectSummaryResponse>> ListAsync(ProjectListQuery query, CancellationToken ct)
     {
@@ -90,7 +96,8 @@ public sealed class ProjectService(IRpmsDbContext db, ICurrentUser user) : IProj
             .ToListAsync(ct);
 
         return new ProjectDetailResponse(
-            ToSummary(row), more.DurationMonths, more.RequestedBudget, more.CancelReason, members);
+            ToSummary(row), more.DurationMonths, more.RequestedBudget, more.CancelReason, members,
+            await EvaluationAsync(projectId, ct));
     }
 
     /// <summary>SRS 4.4: RO and Admin all; Researcher and PI own; Committee own calls. Union over the caller's roles.</summary>

@@ -142,11 +142,11 @@ Two team-wide gates:
 ### Days 9–10 — Final evaluation and full Seed Data
 
 - [ ] `DbInitializer` loads the full SRS 5.3 Seed Data, merged by the end of day 9 so the Dashboard has data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
-- [ ] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
-- [ ] `PATCH /projects/{id}/close`
-- [ ] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
+- [x] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
+- [x] `PATCH /projects/{id}/close`
+- [x] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
 - [ ] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
-- [ ] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
+- [x] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
 ### Days 11–14 — Tests, evidence, submission
 

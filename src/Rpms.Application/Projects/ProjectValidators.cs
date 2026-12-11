@@ -21,3 +21,21 @@ public sealed class ProjectListQueryValidator : ListQueryRules<ProjectListQuery>
             .WithMessage("'To' must not be earlier than 'From'.");
     }
 }
+
+public sealed class FinalEvaluationRequestValidator : AbstractValidator<FinalEvaluationRequest>
+{
+    public FinalEvaluationRequestValidator()
+    {
+        RuleFor(x => x.Score).Cascade(CascadeMode.Stop).NotNull().InclusiveBetween(0, 100)
+            .Must(v => decimal.Round(v!.Value, 2) == v.Value).WithMessage("'Score' has at most 2 decimal places.");
+        RuleFor(x => x.Comments).MaximumLength(4000);
+    }
+}
+
+public sealed class CancelProjectRequestValidator : AbstractValidator<CancelProjectRequest>
+{
+    public CancelProjectRequestValidator()
+    {
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(1000);
+    }
+}
