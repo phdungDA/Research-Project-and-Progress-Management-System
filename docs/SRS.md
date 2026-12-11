@@ -493,7 +493,7 @@ The reporting module uses one aggregate endpoint, GET /api/v1/reports/aggregate,
 |---|---|---|
 | Unit test | xUnit | Services for rules BR-01 → BR-10, the review score formula, the 7 indicator formulas, the state machines. Each BR has at least 1 valid and 1 violating case. |
 | Integration test | xUnit + WebApplicationFactory + SQL Server (container or LocalDB) | Real API calls over in-memory HTTP: 401/403 authorization, transaction rollback on failed XML import, paging/filtering/sorting. |
-| API test collection | Postman (tests/Rpms.Tests/api/RPMS.*.postman_collection.json + an Azure environment) | Requests following the business workflow with assertions on HTTP codes and JSON fields; run with Newman in GitHub Actions and against the deployed URL. |
+| API test collection | Postman (tests/Rpms.Tests/api/RPMS*.postman_collection.json + an Azure environment) | Requests following the business workflow with assertions on HTTP codes and JSON fields; run with Newman in GitHub Actions and against the deployed URL. |
 | XML tests | Unit tests + 3 sample files | The valid file is accepted; the 2 invalid files are rejected with the right number of errors; the database is unchanged after rejection. |
 | UI tests | Manual testing with a checklist | Each screen: client validation, API error messages, role-based display. |
 

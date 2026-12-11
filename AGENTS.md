@@ -70,7 +70,7 @@ RPMS/                          ← repository root
 │  └─ Rpms.Wpf/                WPF application (MVVM)
 ├─ tests/
 │  └─ Rpms.Tests/              Unit + integration tests
-│     └─ api/RPMS.*.postman_collection.json
+│     └─ api/RPMS*.postman_collection.json
 └─ xml/                        proposal_metadata.xsd + 3 sample files
 ```
 
