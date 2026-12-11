@@ -10,6 +10,7 @@ using Rpms.Api.OpenApi;
 using Rpms.Application.Auth;
 using Rpms.Infrastructure;
 using Rpms.Infrastructure.Identity;
+using Rpms.Infrastructure.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +61,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 await app.Services.InitialiseDatabaseAsync(app.Configuration);
+await app.Services.SeedDemoDataAsync(app.Configuration);
 
 // SRS 4.2: Swagger UI stays on in every environment (including Azure) for marking.
 app.MapOpenApi();
