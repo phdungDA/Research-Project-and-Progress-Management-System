@@ -2329,6 +2329,1507 @@
           ]
         }
       ]
+    },
+    {
+      "name": "08 Expenses (module C, SCR-07)",
+      "item": [
+        {
+          "name": "Create the reviewers' faculty",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/organisations",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"EXPREV-{{run}}\", \"name\": \"Reviewer faculty {{run}}\", \"orgType\": \"FACULTY\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expOrgId', pm.response.json().orgId);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('expStartDate', day(-60));",
+                  "pm.collectionVariables.set('expDate', day(-5));",
+                  "pm.collectionVariables.set('expFutureDate', day(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev1-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\", \"roles\": [\"ROLE_REV\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev1-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rev1ExpToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orgId\": {{expOrgId}}, \"fullName\": \"Expense rev1 {{run}}\", \"email\": \"exprev1-{{run}}@rpms.test\", \"userId\": {{rev1ExpUserId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"researcherId\": {{rev1ExpResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpId', pm.response.json().reviewerId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev2-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\", \"roles\": [\"ROLE_REV\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev2-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rev2ExpToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orgId\": {{expOrgId}}, \"fullName\": \"Expense rev2 {{run}}\", \"email\": \"exprev2-{{run}}@rpms.test\", \"userId\": {{rev2ExpUserId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"researcherId\": {{rev2ExpResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpId', pm.response.json().reviewerId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create the expense call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"EXP-{{run}}\", \"title\": \"Expense call {{run}}\", \"fiscalYear\": {{fiscalYear}}, \"openDate\": \"{{openDate}}\", \"closeDate\": \"{{closeDate}}\", \"maxBudget\": 500000000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expCallId', pm.response.json().callId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criteria of the expense call",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/criteria",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"criteria\": [{\"name\": \"Merit\", \"weightPercent\": 100, \"maxScore\": 10}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Committee of the expense call",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/committee",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userIds\": [{{spareUserId}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish the expense call",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/publish",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI creates the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"callId\": {{expCallId}}, \"title\": \"Postman expense proposal {{run}}\", \"researchField\": \"ENGINEERING_TECHNOLOGY\", \"durationMonths\": 12, \"budgetItems\": [{\"category\": \"PERSONNEL\", \"amount\": 60000000}, {\"category\": \"EQUIPMENT\", \"amount\": 40000000}], \"keywords\": [\"alpha\", \"beta\", \"gamma\"], \"milestones\": [{\"code\": \"M1\", \"title\": \"Report\", \"targetMonth\": 6}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expProposalId', pm.response.json().proposalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add the member to the expense proposal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/members",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"members\": [{\"researcherId\": {{piResearcherId}}, \"isPi\": true}, {\"researcherId\": {{resResearcherId}}, \"isPi\": false}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is SUBMITTED', () => pm.expect(pm.response.json().status).to.eql('SUBMITTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign the exp reviewers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reviewerIds\": [{{rev1ExpId}}, {{rev2ExpId}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const of = (id) => pm.response.json().find(r => r.reviewerId == pm.collectionVariables.get(id)).reviewId;",
+                  "pm.collectionVariables.set('rev1ExpReviewId', of('rev1ExpId'));",
+                  "pm.collectionVariables.set('rev2ExpReviewId', of('rev2ExpId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 confirms no COI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/accept",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 reads the criteria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expCriterionId', pm.response.json().criteria[0].criterionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 saves scores",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/scores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scores\": [{\"criterionId\": {{expCriterionId}}, \"score\": 8}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 submits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 confirms no COI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/accept",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 reads the criteria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expCriterionId', pm.response.json().criteria[0].criterionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 saves scores",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/scores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scores\": [{\"criterionId\": {{expCriterionId}}, \"score\": 8}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 submits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Committee approves the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/decisions",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{comToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"APPROVED\", \"rationale\": \"Postman test\", \"approvedBudget\": 100000000, \"startDate\": \"{{expStartDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expProjectId', pm.response.json().projectId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Budget lines of the project",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/budgets",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expBudgetId', pm.response.json().lines.find(l => l.category === 'PERSONNEL').budgetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member claims an expense",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Field work\", \"amount\": 10000000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('is PENDING_PI', () => pm.expect(pm.response.json().status).to.eql('PENDING_PI'));",
+                  "pm.collectionVariables.set('expenseId', pm.response.json().expenseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI claims an expense",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Assistant salary\", \"amount\": 55000000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('is PENDING_RO', () => pm.expect(pm.response.json().status).to.eql('PENDING_RO'));",
+                  "pm.collectionVariables.set('bigExpenseId', pm.response.json().expenseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expense date in the future (TC-28)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Too early\", \"amount\": 1000, \"expenseDate\": \"{{expFutureDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_INVALID_DATE_RANGE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_DATE_RANGE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expense with no amount",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Nothing\", \"amount\": 0, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another PI cannot claim",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Not mine\", \"amount\": 1000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));",
+                  "pm.test('ERR_FORBIDDEN_RESOURCE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_FORBIDDEN_RESOURCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office cannot approve before the PI confirms",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot confirm",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/confirm",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI confirms",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/confirm",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is PENDING_RO', () => pm.expect(pm.response.json().status).to.eql('PENDING_RO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office approves",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is APPROVED', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approving above the budget line (TC-13)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_BUDGET_EXCEEDED', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_BUDGET_EXCEEDED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office rejects it",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/reject",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Over the personnel line\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A rejected expense cannot be approved",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the expenses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses?sortBy=amount&sortDir=desc",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('2 expenses, largest first', () => { const b = pm.response.json(); pm.expect(b.totalCount).to.eql(2); pm.expect(b.items[0].amount).to.eql(55000000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spending shows in the budget",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/budgets",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('spent', () => pm.expect(pm.response.json().spentTotal).to.eql(10000000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviewer cannot view expenses (TC-18)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "History of the expense",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=EXPENSE&entityId={{expenseId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('3 rows', () => pm.expect(pm.response.json().totalCount).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
