@@ -2,6 +2,7 @@ using Rpms.Application.Budgets;
 using Rpms.Application.Calls;
 using Rpms.Application.Decisions;
 using Rpms.Application.Deliverables;
+using Rpms.Application.Expenses;
 using Rpms.Application.History;
 using Rpms.Application.Milestones;
 using Rpms.Application.Projects;
@@ -28,6 +29,7 @@ public static class ApplicationServices
         services.AddScoped<IMilestoneService, MilestoneService>();
         services.AddScoped<IBudgetService, BudgetService>();
         services.AddScoped<IDeliverableService, DeliverableService>();
+        services.AddScoped<IExpenseService, ExpenseService>();
         return services;
     }
 }

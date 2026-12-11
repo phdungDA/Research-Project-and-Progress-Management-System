@@ -181,12 +181,12 @@ Two team-wide gates:
 
 ### Days 6–8 — Expenses and deliverables
 
-- [ ] `GET /projects/{id}/expenses`
-- [ ] `POST /projects/{id}/expenses` — BR-04 (5), project ACTIVE; created by the PI → starts at PENDING_RO
-- [ ] `PATCH /expenses/{id}/confirm` (PI)
-- [ ] `PATCH /expenses/{id}/approve` (RO) — BR-03 (5), never for a project the RO is a member of
-- [ ] `PATCH /expenses/{id}/reject`
-- [ ] `RejectPendingExpenses(projectId)` for B's cancel-project endpoint
+- [x] `GET /projects/{id}/expenses`
+- [x] `POST /projects/{id}/expenses` — BR-04 (5), project ACTIVE; created by the PI → starts at PENDING_RO
+- [x] `PATCH /expenses/{id}/confirm` (PI)
+- [x] `PATCH /expenses/{id}/approve` (RO) — BR-03 (5), never for a project the RO is a member of
+- [x] `PATCH /expenses/{id}/reject`
+- [x] `RejectPendingExpenses(projectId)` for B's cancel-project endpoint
 - [x] `GET /projects/{id}/deliverables`
 - [x] `POST /projects/{id}/deliverables` (multipart, stored in Blob, max 20 MB)
 - [x] `PUT /deliverables/{id}` (resubmit after REJECTED)
