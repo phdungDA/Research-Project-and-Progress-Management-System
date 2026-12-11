@@ -198,7 +198,7 @@ Authorization is enforced in two layers. WPF shows only the menus, screens and b
 | Accounts & role assignment (SCR-01) | — | — | — | — | — | Full |
 | Organisation master data (unit tree, filters) | Read | Read | Read | Create / edit | Read | Create / edit |
 | Researcher, Reviewer master data | Read | Read | — | Create / edit | — | Create / edit |
-| Calls, criteria, committee (SCR-02) | Read (PUBLISHED, CLOSED) | Read (PUBLISHED, CLOSED) | — | Full (delete while DRAFT) | Read (own calls) | Read |
+| Calls, criteria, committee (SCR-02) | Read (PUBLISHED, CLOSED) | Read (PUBLISHED, CLOSED) | — | Full (edit and delete while DRAFT; committee also while PUBLISHED) | Read (own calls) | Read |
 | View proposals & history (SCR-03) | Own | Own | Assigned, after confirming no COI | All | Own calls | Read all |
 | Create / edit proposals (DRAFT, REVISION_REQUIRED) | Own (must choose a PI) | Own (becomes PI) | — | — | — | — |
 | Manage members; submit / withdraw / resubmit; delete draft | — | PI | — | — | — | — |
@@ -222,9 +222,9 @@ Authorization is enforced in two layers. WPF shows only the menus, screens and b
 
 #### Enforcement rules
 - **Lists filtered by scope:** GET /proposals, /projects, /reviews, /reports/... return only records within the caller's scope, regardless of the filters WPF sends.
-- **Access outside scope:** requesting by id a record outside the caller's scope → 403 ERR_FORBIDDEN_RESOURCE; a role without the function → 403 from the Policy; not signed in or token expired → 401.
+- **Access outside scope:** requesting by id a record outside the caller's scope → 403 ERR_FORBIDDEN_RESOURCE; a role without the function → 403 from the Policy; not signed in or token expired → 401. Two record checks use their own code instead of ERR_FORBIDDEN_RESOURCE: ERR_NOT_PROJECT_PI (BR-02) and ERR_COMMITTEE_UNAUTHORIZED (BR-05).
 - **Role inheritance:** ROLE_PI includes every permission of ROLE_RES; the "Researcher" policy accepts ROLE_RES or ROLE_PI.
-- **One person, several roles:** permissions are the union of the roles, but separation of duties still applies: nobody reviews or decides on a proposal they are a member of (BR-01, BR-05); nobody approves expenses of a project they belong to; the Admin performs no business operations (read-only).
+- **One person, several roles:** permissions are the union of the roles, but separation of duties still applies: nobody reviews or decides on a proposal they are a member of (BR-01, BR-05); nobody approves expenses of a project they belong to; the Admin performs no business operations (read-only on calls, proposals, reviews, projects and expenses; writes only accounts and master data).
 - **Blind review:** a committee user who is a member of a proposal gets no committee view of its reviews; a Reviewer cannot see other reviews; the PI sees only scores and comments with reviewer names hidden, after the committee has issued the decision for that round.
 - **Implementation:** each row of the matrix maps to an Authorization Policy (for example CanApproveExpense) and has at least one 403 test case in the API test suite (Chapter 9).
 
@@ -326,7 +326,7 @@ Each rule is checked in WPF (to report errors early) and must be checked again o
 | BR-07 | Reviewer count & quota | The first assignment of each round (Proposal SUBMITTED) must send a list of >= 2 valid Reviewers; on success the Reviews are created and the Proposal moves to UNDER_REVIEW in the same transaction; if one reviewer fails, the whole list is rejected. While UNDER_REVIEW, replacements can be added one by one. A Reviewer's ASSIGNED reviews (across all Calls) must be < max_quota before assignment, also when assignments are sent at the same time. | 422 ERR_MIN_REVIEWERS / ERR_REVIEWER_QUOTA |
 | BR-08 | Enough reviews before a decision | The current round has >= 2 SUBMITTED reviews and no ASSIGNED reviews left. A Reviewer can save scores and submit only after confirming no COI. | 422 ERR_REVIEWS_INCOMPLETE / 409 ERR_COI_NOT_CONFIRMED |
 | BR-09 | Final evaluation conditions | Every Milestone COMPLETED and every Deliverable with is_required = true VERIFIED. | 422 ERR_PROJECT_NOT_READY |
-| BR-10 | Status & edit locks | (1) Status changes only as in section 2.2; (2) a Proposal is editable only in DRAFT/REVISION_REQUIRED and deletable only in DRAFT; a Call is editable/deletable only in DRAFT; (3) milestone updates, deliverable uploads, creating/confirming/approving expenses and budget edits only while the Project is ACTIVE; (4) a COMPLETED Milestone cannot lower its %, change due_date or be deleted; a Milestone with Deliverables cannot be deleted; (5) concurrent updates are blocked with row_version. | 409 ERR_INVALID_STATE_TRANSITION / ERR_CONCURRENCY_CONFLICT |
+| BR-10 | Status & edit locks | (1) Status changes only as in section 2.2; (2) a Proposal is editable only in DRAFT/REVISION_REQUIRED and deletable only in DRAFT; a Call and its Criteria are editable/deletable only in DRAFT, but its committee list can still be edited while PUBLISHED (section 2.2); (3) milestone updates, deliverable uploads, creating/confirming/approving expenses and budget edits only while the Project is ACTIVE; (4) a COMPLETED Milestone cannot lower its %, change due_date or be deleted; a Milestone with Deliverables cannot be deleted; (5) concurrent updates are blocked with row_version. | 409 ERR_INVALID_STATE_TRANSITION / ERR_CONCURRENCY_CONFLICT |
 
 ### 6.3 Review score formula
 - **Score of one review (0–100):** total_score = Σ (score_i / max_score_i × weight_percent_i), rounded to 2 decimals, computed when the Reviewer submits.
