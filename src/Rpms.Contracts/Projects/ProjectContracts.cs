@@ -43,4 +43,22 @@ public sealed record ProjectDetailResponse(
     int DurationMonths,
     decimal RequestedBudget,
     string? CancelReason,
-    IReadOnlyList<ProjectMemberResponse> Members);
+    IReadOnlyList<ProjectMemberResponse> Members,
+    FinalEvaluationResponse? Evaluation = null);
+
+/// <summary>Body of POST /api/v1/projects/{id}/evaluation; the grade is computed from the score.</summary>
+public sealed record FinalEvaluationRequest(decimal? Score, string? Comments = null);
+
+/// <summary>Body of PATCH /api/v1/projects/{id}/cancel.</summary>
+public sealed record CancelProjectRequest(string Reason);
+
+/// <summary>Grade is EXCELLENT, GOOD, PASS or FAIL (SRS 5.2).</summary>
+public sealed record FinalEvaluationResponse(
+    int EvaluationId,
+    int ProjectId,
+    decimal Score,
+    string Grade,
+    string? Comments,
+    int CommitteeUserId,
+    string? CommitteeName,
+    DateTime EvaluatedAt);

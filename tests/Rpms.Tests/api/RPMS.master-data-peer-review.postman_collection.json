@@ -2030,6 +2030,191 @@
       ]
     },
     {
+      "name": "Evaluate with unfinished milestones",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/evaluation",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{comToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"score\": 80, \"comments\": \"Test conclusion\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"ERR_PROJECT_NOT_READY\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_PROJECT_NOT_READY\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close a project that is not evaluated",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/close",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"ERR_INVALID_STATE_TRANSITION\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_INVALID_STATE_TRANSITION\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel without a reason",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/cancel",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reason\": \"\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ERR_VALIDATION\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_VALIDATION\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Office cancels the project",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/cancel",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reason\": \"Test reason\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evaluate a cancelled project",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/evaluation",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{comToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"score\": 80}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"ERR_INVALID_STATE_TRANSITION\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_INVALID_STATE_TRANSITION\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Reviewer cannot list projects",
       "request": {
         "method": "GET",

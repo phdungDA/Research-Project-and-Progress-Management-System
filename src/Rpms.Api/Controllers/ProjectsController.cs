@@ -7,7 +7,7 @@ using Rpms.Contracts.Projects;
 
 namespace Rpms.Api.Controllers;
 
-/// <summary>SRS 7.2 Projects: list and detail within the caller's scope (SCR-06).</summary>
+/// <summary>SRS 7.2 Projects: list and detail (SCR-06), final evaluation (SCR-05), close and cancel.</summary>
 [ApiController]
 [Route("api/v1/projects")]
 [Produces("application/json")]
@@ -29,4 +29,34 @@ public sealed class ProjectsController(IProjectService projects) : ControllerBas
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAsync(int id, CancellationToken ct) =>
         Ok(await projects.GetAsync(id, ct));
+
+    /// <summary>Final evaluation: ACTIVE → EVALUATED (BR-05, BR-09, TC-14).</summary>
+    [HttpPost("{id:int}/evaluation")]
+    [Authorize(Policy = Policies.EvaluateProject)]
+    [ProducesResponseType<FinalEvaluationResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> EvaluateAsync(int id, FinalEvaluationRequest request, CancellationToken ct) =>
+        Created($"/api/v1/projects/{id}", await projects.EvaluateAsync(id, request, ct));
+
+    /// <summary>EVALUATED → CLOSED.</summary>
+    [HttpPatch("{id:int}/close")]
+    [Authorize(Policy = Policies.CloseProject)]
+    [ProducesResponseType<ProjectDetailResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CloseAsync(int id, CancellationToken ct) =>
+        Ok(await projects.CloseAsync(id, ct));
+
+    /// <summary>ACTIVE → CANCELLED with a reason; PENDING_PI / PENDING_RO expenses are rejected.</summary>
+    [HttpPatch("{id:int}/cancel")]
+    [Authorize(Policy = Policies.CloseProject)]
+    [ProducesResponseType<ProjectDetailResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CancelAsync(int id, CancelProjectRequest request, CancellationToken ct) =>
+        Ok(await projects.CancelAsync(id, request, ct));
 }
