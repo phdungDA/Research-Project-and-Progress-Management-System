@@ -1,0 +1,173 @@
+<UserControl x:Class="Rpms.Wpf.Calls.CallEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="FieldError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Heading, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"
+                   Margin="0,0,0,8" />
+
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button Content="_Publish" Style="{StaticResource Action}" Command="{Binding PublishCommand}"
+                    Visibility="{Binding CanPublish, Mode=OneWay, Converter={StaticResource Visible}}" />
+            <Button Content="Close call" Style="{StaticResource Action}" Command="{Binding CloseCallCommand}"
+                    Visibility="{Binding CanClose, Mode=OneWay, Converter={StaticResource Visible}}" />
+            <Button Content="_Delete draft" Style="{StaticResource Action}" Command="{Binding DeleteCommand}"
+                    Visibility="{Binding CanDelete, Mode=OneWay, Converter={StaticResource Visible}}" />
+        </WrapPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="0,8,0,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="DarkGreen" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                            <Setter Property="Foreground" Value="Firebrick" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+            <Run Text="{Binding Message, Mode=OneWay}" />
+        </TextBlock>
+
+        <TabControl x:Name="Tabs">
+            <TabItem Header="Information" Padding="10,3">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <Label Content="_Code" Target="{Binding ElementName=CodeBox}" Padding="0,0,0,2" />
+                        <TextBox x:Name="CodeBox" Padding="3" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}"
+                                 CharacterCasing="Upper"
+                                 Text="{Binding Code, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                        <TextBlock Style="{StaticResource FieldError}"
+                                   Text="{Binding ElementName=CodeBox, Path=(Validation.Errors)/ErrorContent}" />
+
+                        <Label Content="_Title" Target="{Binding ElementName=TitleBox}" Padding="0,6,0,2" />
+                        <TextBox x:Name="TitleBox" Padding="3" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                        <TextBlock Style="{StaticResource FieldError}"
+                                   Text="{Binding ElementName=TitleBox, Path=(Validation.Errors)/ErrorContent}" />
+
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,6,8,0">
+                                <Label Content="Fiscal _year" Target="{Binding ElementName=YearBox}" Padding="0,0,0,2" />
+                                <TextBox x:Name="YearBox" Padding="3" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}"
+                                         Text="{Binding FiscalYear, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                                <TextBlock Style="{StaticResource FieldError}"
+                                           Text="{Binding ElementName=YearBox, Path=(Validation.Errors)/ErrorContent}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,0,0">
+                                <Label Content="_Maximum budget (VND)" Target="{Binding ElementName=BudgetBox}"
+                                       Padding="0,0,0,2" />
+                                <TextBox x:Name="BudgetBox" Padding="3" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}"
+                                         Text="{Binding MaxBudget, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                                <TextBlock Style="{StaticResource FieldError}"
+                                           Text="{Binding ElementName=BudgetBox, Path=(Validation.Errors)/ErrorContent}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,8,0">
+                                <Label Content="_Opening date" Target="{Binding ElementName=OpenPicker}" Padding="0,0,0,2" />
+                                <DatePicker x:Name="OpenPicker" IsEnabled="{Binding CanEditDraft, Mode=OneWay}"
+                                            SelectedDate="{Binding OpenDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                                <TextBlock Style="{StaticResource FieldError}"
+                                           Text="{Binding ElementName=OpenPicker, Path=(Validation.Errors)/ErrorContent}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,0,0">
+                                <Label Content="Clos_ing date" Target="{Binding ElementName=ClosePicker}" Padding="0,0,0,2" />
+                                <DatePicker x:Name="ClosePicker" IsEnabled="{Binding CanEditDraft, Mode=OneWay}"
+                                            SelectedDate="{Binding CloseDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                                <TextBlock Style="{StaticResource FieldError}"
+                                           Text="{Binding ElementName=ClosePicker, Path=(Validation.Errors)/ErrorContent}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <Button Content="_Save information" Style="{StaticResource Action}" HorizontalAlignment="Left"
+                                Margin="0,10,0,0" Command="{Binding SaveInfoCommand}"
+                                Visibility="{Binding CanEditDraft, Mode=OneWay, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Criteria" Padding="10,3">
+                <DockPanel Margin="10">
+                    <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="Firebrick" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWeightComplete, Mode=OneWay}" Value="True">
+                                        <Setter Property="Foreground" Value="DarkGreen" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        <Run Text="{Binding WeightTotalText, Mode=OneWay}" />
+                    </TextBlock>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                               Visibility="{Binding CanEditCriteria, Mode=OneWay, Converter={StaticResource Visible}}">
+                        <Button Content="_Add criterion" Style="{StaticResource Action}"
+                                Command="{Binding AddCriterionCommand}" />
+                        <Button Content="_Remove selected" Style="{StaticResource Action}"
+                                Command="{Binding RemoveCriterionCommand}" />
+                        <Button Content="Save c_riteria" Style="{StaticResource Action}"
+                                Command="{Binding SaveCriteriaCommand}" />
+                    </WrapPanel>
+                    <DataGrid x:Name="CriteriaGrid" ItemsSource="{Binding Criteria, Mode=OneWay}"
+                              SelectedItem="{Binding SelectedCriterion}" AutoGenerateColumns="False"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                              IsReadOnly="{Binding CriteriaReadOnly, Mode=OneWay}" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Width="2*"
+                                                Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Description" Width="2*"
+                                                Binding="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Weight %" Width="Auto"
+                                                Binding="{Binding Weight, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Max score" Width="Auto"
+                                                Binding="{Binding MaxScore, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Committee" Padding="10,3">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                                Visibility="{Binding CanEditCommittee, Mode=OneWay, Converter={StaticResource Visible}}">
+                        <TextBlock Text="Find a researcher whose account has the Committee role:" Margin="0,0,0,2" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="_Find" Style="{StaticResource Action}"
+                                    Margin="8,0,0,0" Command="{Binding FindCandidatesCommand}" />
+                            <TextBox Padding="3" ToolTip="Name or email"
+                                     Text="{Binding CandidateSearch, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding FindCandidatesCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <ListBox Height="90" Margin="0,6" ItemsSource="{Binding Candidates, Mode=OneWay}"
+                                 SelectedItem="{Binding SelectedCandidate}" DisplayMemberPath="Label" />
+                        <WrapPanel>
+                            <Button Content="Add to committee" Style="{StaticResource Action}"
+                                    Command="{Binding AddMemberCommand}" />
+                            <Button Content="Remove member" Style="{StaticResource Action}"
+                                    Command="{Binding RemoveMemberCommand}" />
+                            <Button Content="Save committee" Style="{StaticResource Action}"
+                                    Command="{Binding SaveCommitteeCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Committee, Mode=OneWay}" SelectedItem="{Binding SelectedMember}"
+                             DisplayMemberPath="Label" />
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

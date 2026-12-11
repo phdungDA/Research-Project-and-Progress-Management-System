@@ -508,6 +508,36 @@ public class ProposalsEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rpm
         Assert.Equal(HttpStatusCode.OK, (await SubmitAsync(pi, closesToday.ProposalId)).StatusCode);
     }
 
+    [Fact]
+    public async Task A_failed_creation_keeps_no_proposal()
+    {
+        var pi = await PiAsync();
+        var request = NewRequest(await CallAsync());
+
+        // The history row is written after the proposal and its lines, in the same transaction.
+        var response = await factory.WhileFailingAsync("Workflow_Status_History", "entity_type <> 'PROPOSAL'",
+            () => pi.Client.PostAsJsonAsync(ProposalsUrl, request));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.False(await DbAsync(db => db.Proposals.AnyAsync(p => p.CallId == request.CallId)));
+    }
+
+    [Fact]
+    public async Task A_failed_submission_leaves_the_proposal_in_draft()
+    {
+        var pi = await PiAsync();
+        var p = await CreateAsync(pi, NewRequest(await CallAsync()));
+
+        var response = await factory.WhileFailingAsync("Workflow_Status_History", "entity_type <> 'PROPOSAL'",
+            () => SubmitAsync(pi, p.ProposalId));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var after = await ReadAsync(await pi.Client.GetAsync($"{ProposalsUrl}/{p.ProposalId}"));
+        Assert.Equal("DRAFT", after.Status);
+        Assert.Null(after.SubmittedAt);
+        Assert.Equal(HttpStatusCode.OK, (await SubmitAsync(pi, p.ProposalId)).StatusCode);
+    }
+
     /// <summary>TC-04: submit a proposal without a PI → 422 ERR_PI_REQUIRED_SINGLE.</summary>
     [Fact]
     public async Task TC04_submit_without_a_pi_returns_422()

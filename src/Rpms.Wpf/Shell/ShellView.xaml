@@ -1,0 +1,35 @@
+<UserControl x:Class="Rpms.Wpf.Shell.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="12,8">
+            <DockPanel>
+                <Button x:Name="SignOutButton" DockPanel.Dock="Right" Content="Sign _out" Padding="12,4"
+                        Command="{Binding SignOutCommand}" />
+                <StackPanel DockPanel.Dock="Right" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding UserName, Mode=OneWay}" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding RolesText, Mode=OneWay}" HorizontalAlignment="Right"
+                               Foreground="Gray" FontSize="11" />
+                </StackPanel>
+                <TextBlock Text="RPMS" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <ListBox x:Name="Menu" DockPanel.Dock="Left" Width="260" BorderThickness="0,0,1,0"
+                 ItemsSource="{Binding Screens, Mode=OneWay}" SelectedItem="{Binding SelectedScreen}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="12,8" />
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Id}" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ContentControl Content="{Binding CurrentScreen}" />
+    </DockPanel>
+</UserControl>

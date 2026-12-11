@@ -1,9 +1,71 @@
 ﻿<Application x:Class="Rpms.Wpf.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Rpms.Wpf"
-             StartupUri="MainWindow.xaml">
+             xmlns:auth="clr-namespace:Rpms.Wpf.Auth"
+             xmlns:calls="clr-namespace:Rpms.Wpf.Calls"
+             xmlns:decisions="clr-namespace:Rpms.Wpf.Decisions"
+             xmlns:proposals="clr-namespace:Rpms.Wpf.Proposals"
+             xmlns:reviews="clr-namespace:Rpms.Wpf.Reviews"
+             xmlns:shell="clr-namespace:Rpms.Wpf.Shell"
+             xmlns:users="clr-namespace:Rpms.Wpf.Users">
     <Application.Resources>
-         
+        <!-- ViewModel → View. Each module adds the templates of its own screens here. -->
+        <DataTemplate DataType="{x:Type auth:LoginViewModel}">
+            <auth:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type auth:AccountViewModel}">
+            <auth:AccountView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type users:UserAdminViewModel}">
+            <users:UserAdminView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type calls:CallsViewModel}">
+            <calls:CallsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type calls:CallEditorViewModel}">
+            <calls:CallEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type proposals:ProposalsViewModel}">
+            <proposals:ProposalsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type proposals:ProposalEditorViewModel}">
+            <proposals:ProposalEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:PeerReviewViewModel}">
+            <reviews:PeerReviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:AssignmentViewModel}">
+            <reviews:AssignmentView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:AssignmentDetailViewModel}">
+            <reviews:AssignmentDetailView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:MyReviewsViewModel}">
+            <reviews:MyReviewsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:ReviewEditorViewModel}">
+            <reviews:ReviewEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:CommitteeViewModel}">
+            <decisions:CommitteeView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:DecisionsViewModel}">
+            <decisions:DecisionsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:DecisionEditorViewModel}">
+            <decisions:DecisionEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:EvaluationsViewModel}">
+            <decisions:EvaluationsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:EvaluationEditorViewModel}">
+            <decisions:EvaluationEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type shell:ShellViewModel}">
+            <shell:ShellView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type shell:PlaceholderViewModel}">
+            <shell:PlaceholderView />
+        </DataTemplate>
     </Application.Resources>
 </Application>

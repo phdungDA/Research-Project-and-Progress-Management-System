@@ -142,6 +142,19 @@ public class ProposalXmlTests(RpmsApiFactory factory) : IClassFixture<RpmsApiFac
         return body;
     }
 
+    [Fact]
+    public async Task A_failed_import_keeps_no_proposal()
+    {
+        var seed = await SeedAsync();
+        var before = await CountAsync();
+
+        var response = await factory.WhileFailingAsync("Workflow_Status_History", "entity_type <> 'PROPOSAL'",
+            () => ImportAsync(seed.Pi, Valid()));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(before, await CountAsync());
+    }
+
     /// <summary>TC-15: valid file → 201; the invalid files → 400 with 1 and 3 errors and the proposal count unchanged.</summary>
     [Fact]
     public async Task TC15_the_three_sample_files_behave_as_the_srs_says()

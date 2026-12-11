@@ -1,0 +1,34 @@
+<UserControl x:Class="Rpms.Wpf.Auth.AccountView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <TabControl Margin="12" BorderThickness="0,1,0,0">
+        <TabItem Header="User administration" Padding="12,4"
+                 Visibility="{Binding IsAdministrator, Mode=OneWay, Converter={StaticResource Visible}}">
+            <ContentControl Content="{Binding Users, Mode=OneWay}" Focusable="False" />
+        </TabItem>
+        <TabItem Header="My account" Padding="12,4">
+            <TabItem.Style>
+                <!-- The first visible tab is selected: administration for the Admin, the profile for everyone else. -->
+                <Style TargetType="TabItem">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAdministrator, Mode=OneWay}" Value="False">
+                            <Setter Property="IsSelected" Value="True" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TabItem.Style>
+            <StackPanel Margin="12">
+                <TextBlock Text="My account" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,16" />
+                <TextBlock Text="Full name" Foreground="Gray" />
+                <TextBlock Text="{Binding FullName, Mode=OneWay}" Margin="0,0,0,8" />
+                <TextBlock Text="Email" Foreground="Gray" />
+                <TextBlock Text="{Binding Email, Mode=OneWay}" Margin="0,0,0,8" />
+                <TextBlock Text="Roles" Foreground="Gray" />
+                <ItemsControl ItemsSource="{Binding Roles, Mode=OneWay}" />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</UserControl>

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Rpms.Domain;
 
 namespace Rpms.Api.ErrorHandling;
 
@@ -11,7 +12,15 @@ public static class ErrorHandlingExtensions
     {
         services.AddExceptionHandler<RpmsExceptionHandler>();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
-            context.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier);
+        {
+            context.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+
+            // 415 comes from the framework (wrong or missing Content-Type), so no exception names its code (SRS 7.1).
+            if (context.ProblemDetails.Status == StatusCodes.Status415UnsupportedMediaType)
+            {
+                context.ProblemDetails.Extensions.TryAdd("errorCode", ErrorCodes.Validation);
+            }
+        });
 
         services.Configure<ApiBehaviorOptions>(options =>
             options.InvalidModelStateResponseFactory = context =>

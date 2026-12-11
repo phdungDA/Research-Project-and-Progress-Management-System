@@ -1,0 +1,92 @@
+<UserControl x:Class="Rpms.Wpf.Proposals.ProposalsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1.2*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <WrapPanel DockPanel.Dock="Top">
+                <TextBox Width="110" Padding="3" Margin="0,0,6,4" ToolTip="Title"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding SearchProposalsCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox Width="125" Margin="0,0,6,4" ItemsSource="{Binding StatusFilters, Mode=OneWay}"
+                          SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
+                <ComboBox Width="135" Margin="0,0,6,4" ItemsSource="{Binding FieldFilters, Mode=OneWay}"
+                          SelectedItem="{Binding FieldFilter}" DisplayMemberPath="Label" />
+                <ComboBox Width="125" Margin="0,0,6,4" ItemsSource="{Binding CallFilters, Mode=OneWay}"
+                          SelectedItem="{Binding CallFilter}" DisplayMemberPath="Label" />
+                <DatePicker Width="115" Margin="0,0,6,4" ToolTip="Submitted from" SelectedDate="{Binding From}" />
+                <DatePicker Width="115" Margin="0,0,6,4" ToolTip="Submitted to" SelectedDate="{Binding To}" />
+                <Button Content="Search" Padding="10,3" Margin="0,0,6,4" Command="{Binding SearchProposalsCommand}" />
+                <Button Content="_New proposal" Padding="10,3" Margin="0,0,6,4" Command="{Binding NewProposalCommand}"
+                        Visibility="{Binding CanCreate, Mode=OneWay, Converter={StaticResource Visible}}" />
+                <Button Content="_Import XML" Padding="10,3" Margin="0,0,0,4" Command="{Binding ImportXmlCommand}"
+                        Visibility="{Binding CanImport, Mode=OneWay, Converter={StaticResource Visible}}" />
+            </WrapPanel>
+
+            <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                    <Button Content="Previous" Padding="8,3" Command="{Binding PreviousPageCommand}" />
+                    <TextBlock Text="{Binding PageText, Mode=OneWay}" VerticalAlignment="Center" Margin="8,0" />
+                    <Button Content="Next" Padding="8,3" Command="{Binding NextPageCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding ListError}" Foreground="Firebrick" TextWrapping="Wrap" />
+                <DataGrid x:Name="XmlErrorGrid" ItemsSource="{Binding XmlErrors, Mode=OneWay}" MaxHeight="150"
+                          AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                          Visibility="{Binding HasXmlErrors, Mode=OneWay, Converter={StaticResource Visible}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Line" Width="Auto" Binding="{Binding Line}" />
+                        <DataGridTextColumn Header="Column" Width="Auto" Binding="{Binding Column}" />
+                        <DataGridTextColumn Header="Problem" Width="*" Binding="{Binding Message}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+
+            <DataGrid x:Name="ProposalGrid" ItemsSource="{Binding Proposals, Mode=OneWay}"
+                      SelectedItem="{Binding SelectedProposal}" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      Sorting="OnSorting">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Title" Width="*" MinWidth="200" SortMemberPath="title"
+                                        Binding="{Binding Title}" />
+                    <DataGridTextColumn Header="PI" Width="Auto" CanUserSort="False" Binding="{Binding PiName}" />
+                    <DataGridTextColumn Header="Status" Width="Auto" SortMemberPath="status" Binding="{Binding Status}" />
+                    <DataGridTextColumn Header="Budget" Width="Auto" SortMemberPath="requestedBudget"
+                                        Binding="{Binding RequestedBudget, StringFormat=\{0:#\,0\}}" />
+                    <DataGridTextColumn Header="Submitted" Width="Auto" SortMemberPath="submittedAt"
+                                        Binding="{Binding SubmittedAt, StringFormat=\{0:yyyy-MM-dd\}}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <TextBlock Grid.Column="2" Text="Select a proposal in the list." Foreground="Gray">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Editor}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <ContentControl Grid.Column="2" Content="{Binding Editor, Mode=OneWay}" Focusable="False" />
+    </Grid>
+</UserControl>

@@ -44,6 +44,19 @@ dotnet user-secrets set "ConnectionStrings:Rpms" "<connection string>" --project
 
 More commands are in [AGENTS.md section 13](AGENTS.md#13-common-commands).
 
+## API tests with Postman
+
+The collections are in [tests/Rpms.Tests/api](tests/Rpms.Tests/api):
+
+| File | Covers |
+|---|---|
+| `RPMS.postman_collection.json` | Auth, Users, Calls, Proposals, XML, History |
+| `RPMS.master-data-peer-review.postman_collection.json` | Master data, peer review, decisions |
+
+1. Start the API with `dotnet run --project src/Rpms.Api` (`http://localhost:5278`).
+2. In Postman, import a collection and create an environment with `adminEmail` and `adminPassword` (the seed Administrator from User Secrets) and, for another server, `baseUrl`. Never save the password into the collection file.
+3. Run the whole collection from the top. Each run creates its own accounts and records, so it can be repeated; it leaves them in the database.
+
 ## Team
 
 | Member | GitHub | Area |

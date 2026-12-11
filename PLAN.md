@@ -81,16 +81,16 @@ Two team-wide gates:
 - [x] Load `xml/proposal_metadata.xsd` into an `XmlSchemaSet` (singleton, XXE-safe)
 - [x] `POST /proposals/import-xml` — XSD → business checks → write in 1 transaction; return every error with line/column
 - [x] `GET /proposals/{id}/export-xml` — validate again before returning
-- [ ] SCR-02 Calls, Criteria & Committee (live criteria weight total)
-- [ ] SCR-03 Proposals: list, detail, members, submit/withdraw
+- [x] SCR-02 Calls, Criteria & Committee (live criteria weight total)
+- [x] SCR-03 Proposals: list, detail, members, submit/withdraw
 
 ### Days 9–10 — Finish module A
 
-- [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
-- [ ] SCR-01 Sign-in & User administration
+- [x] SCR-03: XML import showing errors by line/column; XML export; history tab
+- [x] SCR-01 Sign-in & User administration
 - [x] `GET /history?entityType=&entityId=` (permission follows the source record)
-- [ ] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in a `tests/Rpms.Tests/api/RPMS.*.postman_collection.json` file, in business-workflow order (right after `GET /history`, before the WPF screens)
-- [ ] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
+- [x] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in `tests/Rpms.Tests/api/RPMS.postman_collection.json`, in business-workflow order (right after `GET /history`, before the WPF screens)
+- [x] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
 
 ### Days 11–14 — Tests, evidence, submission
 
@@ -109,7 +109,7 @@ Two team-wide gates:
 - [x] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
 - [x] Function computing a unit's `faculty_root` (used by BR-01)
 - [x] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2) — [docs/seed-data.md](docs/seed-data.md)
-- [ ] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
+- [x] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
@@ -137,7 +137,7 @@ Two team-wide gates:
 - [x] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
 - [x] `GET /projects`
 - [x] `GET /projects/{id}`
-- [ ] SCR-04 Reviewer assignment & Peer review
+- [x] SCR-04 Reviewer assignment & Peer review
 
 ### Days 9–10 — Final evaluation and full Seed Data
 
@@ -145,7 +145,7 @@ Two team-wide gates:
 - [x] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
 - [x] `PATCH /projects/{id}/close`
 - [x] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
-- [ ] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
+- [x] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
 - [x] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
 ### Days 11–14 — Tests, evidence, submission
@@ -161,13 +161,13 @@ Two team-wide gates:
 
 ### Days 1–2 — WPF shell and infrastructure (WPF shell blocks Gate 1; Azure and CI also finish by day 2 but do not block others)
 
-- [ ] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
-- [ ] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
-- [ ] Sign-in screen (the UI part of SCR-01; A adds user administration)
-- [ ] `ApiBaseUrl` in `appsettings.json`
+- [x] `Rpms.Wpf`: CommunityToolkit.Mvvm, main window, navigation across the 8 screens, role-based menu
+- [x] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
+- [x] Sign-in screen (the UI part of SCR-01; A adds user administration)
+- [x] `ApiBaseUrl` in `appsettings.json`
 - [ ] Azure: App Service (.NET 10), Azure SQL, Storage Account (private container)
 - [ ] GitHub Actions on `windows-latest` (the solution contains the WPF project, which does not build on Linux runners): build + test on every PR; deploy the API on merge to `main`
-- [ ] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
+- [x] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
 
 ### Days 3–5 — Milestones and budget API (after Gate 1, tested on the 2 seeded ACTIVE projects)
 
