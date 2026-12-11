@@ -12,7 +12,7 @@ public sealed class UpdateBudgetsRequestValidator : AbstractValidator<UpdateBudg
     {
         RuleFor(x => x.Lines).Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .Must(lines => lines.All(l => l is not null && EnumText.TryParse<BudgetCategory>(l.Category, out _)))
+            .Must(lines => lines.All(l => l is not null && IsCategory(l.Category)))
             .WithMessage("Each category must be PERSONNEL, EQUIPMENT, MATERIALS, TRAVEL, PUBLICATION or OTHER.")
             .Must(lines => lines.Select(l => l.Category.ToUpperInvariant()).Distinct().Count() == lines.Count)
             .WithMessage("A category can appear only once.");
@@ -20,4 +20,10 @@ public sealed class UpdateBudgetsRequestValidator : AbstractValidator<UpdateBudg
                 .RuleFor(l => l.PlannedAmount).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, ignoreTrailingZeros: true))
             .When(x => x.Lines is not null && x.Lines.All(l => l is not null));
     }
+
+    // Exact names only (any case): BudgetService reads them with Enum.Parse and the duplicate check compares the text,
+    // so the looser spellings EnumText accepts ("TRA_VEL", " travel ") must not get through.
+    private static bool IsCategory(string? text) =>
+        EnumText.TryParse<BudgetCategory>(text, out var category)
+        && string.Equals(EnumText.ToApi(category), text, StringComparison.OrdinalIgnoreCase);
 }

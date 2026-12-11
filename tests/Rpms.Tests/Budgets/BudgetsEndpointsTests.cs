@@ -110,6 +110,8 @@ public class BudgetsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsA
         await AssertValidationAsync(await Put(Lines()), "lines");
         await AssertValidationAsync(await Put(Lines(("FOOD", 1m))), "lines");
         await AssertValidationAsync(await Put(Lines(("TRAVEL", 1m), ("travel", 2m))), "lines");
+        await AssertValidationAsync(await Put(Lines(("TRA_VEL", 1m))), "lines");
+        await AssertValidationAsync(await Put(Lines(("TRAVEL", 1m), (" travel ", 2m))), "lines");
         await AssertValidationAsync(await Put(Lines(("TRAVEL", -1m))), "lines[0].plannedAmount");
         await AssertValidationAsync(await Put(Lines(("TRAVEL", 1.001m))), "lines[0].plannedAmount");
     }
