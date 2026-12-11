@@ -1,0 +1,1442 @@
+{
+  "info": {
+    "name": "RPMS - master data and peer review",
+    "description": "Module B requests in workflow order. Set baseUrl, adminEmail and adminPassword in the environment; everything else is created by the run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Admin signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"adminToken\", pm.response.json().accessToken);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const run = Date.now().toString(36).toUpperCase();",
+              "pm.collectionVariables.set(\"run\", run);",
+              "pm.collectionVariables.set(\"password\", \"Aa1\" + run + Math.random().toString(36).slice(2, 10));",
+              "const day = offset => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+              "pm.collectionVariables.set(\"openDate\", day(-10));",
+              "pm.collectionVariables.set(\"closeDate\", day(30));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates ro",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ro-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_RO\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"roUserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates pi",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"pi-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_PI\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"piUserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates rev1",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev1-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_REV\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev1UserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates rev2",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev2-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_REV\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev2UserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates com",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"com-{{run}}@rpms.test\", \"password\": \"{{password}}\", \"roles\": [\"ROLE_COM\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"comUserId\", pm.response.json().userId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ro signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ro-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"roToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "pi signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"pi-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"piToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rev1 signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev1-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"rev1Token\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rev2 signs in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"rev2-{{run}}@rpms.test\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"rev2Token\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create organisation 1",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/organisations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM1-{{run}}\", \"name\": \"Postman faculty 1\", \"orgType\": \"FACULTY\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"org1\", pm.response.json().orgId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create organisation 2",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/organisations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM2-{{run}}\", \"name\": \"Postman faculty 2\", \"orgType\": \"FACULTY\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"org2\", pm.response.json().orgId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create organisation 3",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/organisations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM3-{{run}}\", \"name\": \"Postman faculty 3\", \"orgType\": \"FACULTY\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"org3\", pm.response.json().orgId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List organisations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/organisations?search={{run}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"3 units\", () => pm.expect(pm.response.json().totalCount).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update organisation",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/organisations/{{org1}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM1-{{run}}\", \"name\": \"Postman faculty renamed\", \"orgType\": \"FACULTY\", \"isActive\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate organisation code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/organisations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM1-{{run}}\", \"name\": \"Copy\", \"orgType\": \"FACULTY\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ERR_VALIDATION\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_VALIDATION\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create researcher pi",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/researchers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orgId\": {{org1}}, \"fullName\": \"Postman pi\", \"email\": \"pi-{{run}}@rpms.test\", \"userId\": {{piUserId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"piResearcherId\", pm.response.json().researcherId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create researcher rev1",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/researchers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orgId\": {{org2}}, \"fullName\": \"Postman rev1\", \"email\": \"rev1-{{run}}@rpms.test\", \"userId\": {{rev1UserId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev1ResearcherId\", pm.response.json().researcherId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create researcher rev2",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/researchers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orgId\": {{org3}}, \"fullName\": \"Postman rev2\", \"email\": \"rev2-{{run}}@rpms.test\", \"userId\": {{rev2UserId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev2ResearcherId\", pm.response.json().researcherId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List researchers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/researchers?orgId={{org1}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get researcher",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/researchers/{{piResearcherId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update researcher",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/researchers/{{piResearcherId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orgId\": {{org1}}, \"fullName\": \"Postman PI\", \"email\": \"pi-{{run}}@rpms.test\", \"userId\": {{piUserId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register reviewer rev1",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"researcherId\": {{rev1ResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev1Id\", pm.response.json().reviewerId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register reviewer rev2",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"researcherId\": {{rev2ResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"rev2Id\", pm.response.json().reviewerId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List reviewers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/reviewers?search={{run}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create call",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/calls",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"PM-{{run}}\", \"title\": \"Postman call\", \"fiscalYear\": 2026, \"openDate\": \"{{openDate}}\", \"closeDate\": \"{{closeDate}}\", \"maxBudget\": 500000000}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"callId\", pm.response.json().callId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set criteria",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/calls/{{callId}}/criteria",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criteria\": [\n    {\n      \"name\": \"Merit\",\n      \"weightPercent\": 40,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Feasibility\",\n      \"weightPercent\": 35,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Budget\",\n      \"weightPercent\": 25,\n      \"maxScore\": 5\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish call",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/calls/{{callId}}/publish",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI creates proposal",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"callId\": {{callId}}, \"title\": \"Postman peer review proposal\", \"researchField\": \"ENGINEERING_TECHNOLOGY\", \"durationMonths\": 12, \"budgetItems\": [{\"category\": \"PERSONNEL\", \"amount\": 100000000}], \"keywords\": [\"alpha\", \"beta\", \"gamma\"], \"milestones\": [{\"code\": \"M1\", \"title\": \"Report\", \"targetMonth\": 6}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"proposalId\", pm.response.json().proposalId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI submits proposal",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/submit",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign only 1 reviewer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewerIds\": [{{rev1Id}}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"ERR_MIN_REVIEWERS\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_MIN_REVIEWERS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign 2 reviewers",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewerIds\": [{{rev1Id}}, {{rev2Id}}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"review1\", pm.response.json().find(r => r.reviewerId == pm.collectionVariables.get('rev1Id')).reviewId);",
+              "pm.collectionVariables.set(\"review2\", pm.response.json().find(r => r.reviewerId == pm.collectionVariables.get('rev2Id')).reviewId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviewer lists own reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/reviews?proposalId={{proposalId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"only own\", () => pm.expect(pm.response.json().totalCount).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviewer opens the review",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review1}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const c = pm.response.json().criteria;",
+              "pm.collectionVariables.set(\"c1\", c[0].criterionId);",
+              "pm.collectionVariables.set(\"c2\", c[1].criterionId);",
+              "pm.collectionVariables.set(\"c3\", c[2].criterionId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scores before confirming no COI",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review1}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"scores\": [{\"criterionId\": {{c1}}, \"score\": 8}, {\"criterionId\": {{c2}}, \"score\": 7}, {\"criterionId\": {{c3}}, \"score\": 4}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"ERR_COI_NOT_CONFIRMED\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_COI_NOT_CONFIRMED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm no COI",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review1}}/accept",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save scores",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review1}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"scores\": [{\"criterionId\": {{c1}}, \"score\": 8}, {\"criterionId\": {{c2}}, \"score\": 7}, {\"criterionId\": {{c3}}, \"score\": 4}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submit review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review1}}/submit",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"total score 76.5\", () => pm.expect(pm.response.json().review.totalScore).to.eql(76.5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open another reviewer's review",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review2}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"ERR_FORBIDDEN_RESOURCE\", () => pm.expect(pm.response.json().errorCode).to.eql(\"ERR_FORBIDDEN_RESOURCE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Decline for COI",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/reviews/{{review2}}/decline",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev2Token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"COI\",\n  \"note\": \"Postman test\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
