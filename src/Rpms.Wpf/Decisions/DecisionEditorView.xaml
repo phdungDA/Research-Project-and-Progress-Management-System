@@ -1,0 +1,106 @@
+<UserControl x:Class="Rpms.Wpf.Decisions.DecisionEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="clr-namespace:Rpms.Wpf.Reviews">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Heading, Mode=OneWay}" FontSize="17" FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary, Mode=OneWay}" Foreground="Gray" Margin="0,0,0,6"
+                   TextWrapping="Wrap" />
+        <r:MessageLine DockPanel.Dock="Bottom" />
+        <TabControl>
+            <TabItem Header="Scores" Padding="8,3">
+                <DockPanel Margin="10">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding RoundsText, Mode=OneWay}" TextWrapping="Wrap"
+                               Margin="0,0,0,8" />
+                    <DataGrid DockPanel.Dock="Top" MaxHeight="200" ItemsSource="{Binding Scores, Mode=OneWay}"
+                              SelectedItem="{Binding SelectedScore}" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" HeadersVisibility="Column" CanUserSortColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Round" Width="Auto" Binding="{Binding RoundNo}" />
+                            <DataGridTextColumn Header="Reviewer" Width="*" Binding="{Binding Reviewer}" />
+                            <DataGridTextColumn Header="Status" Width="Auto" Binding="{Binding Status}" />
+                            <DataGridTextColumn Header="Score" Width="Auto" Binding="{Binding Score}" />
+                            <DataGridTextColumn Header="Recommendation" Width="Auto" Binding="{Binding Recommendation}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                        <Grid>
+                            <TextBlock Text="Select a review to read its criterion scores and comments." Foreground="Gray">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Review}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel DataContext="{Binding Review}">
+                                <TextBlock Text="{Binding Comments}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <ItemsControl ItemsSource="{Binding Criteria}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Run Text="{Binding Name, Mode=OneWay}" />:
+                                                <Run Text="{Binding Score, Mode=OneWay}" /> /
+                                                <Run Text="{Binding MaxScore, Mode=OneWay}" />
+                                                <Run Text="{Binding Comment, Mode=OneWay}" Foreground="Gray" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Decision" Padding="8,3"
+                     Visibility="{Binding CanDecide, Mode=OneWay, Converter={StaticResource Visible}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="{Binding ReadyText, Mode=OneWay}" Foreground="Firebrick" TextWrapping="Wrap"
+                                   Margin="0,0,0,6" />
+                        <Label Content="Outcome" Padding="0,0,0,2" />
+                        <ComboBox Width="200" HorizontalAlignment="Left" DisplayMemberPath="Label"
+                                  ItemsSource="{Binding Outcomes, Mode=OneWay}"
+                                  SelectedItem="{Binding Outcome, ValidatesOnNotifyDataErrors=True}" />
+                        <StackPanel Visibility="{Binding IsApproval, Mode=OneWay, Converter={StaticResource Visible}}">
+                            <Label Content="Approved budget (VND)" Padding="0,8,0,2" />
+                            <TextBox Width="200" HorizontalAlignment="Left" Padding="3"
+                                     Text="{Binding ApprovedBudget, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                            <Label Content="Start date" Padding="0,8,0,2" />
+                            <DatePicker Width="200" HorizontalAlignment="Left"
+                                        SelectedDate="{Binding StartDate, ValidatesOnNotifyDataErrors=True}" />
+                            <TextBlock Text="{Binding EndDateText, Mode=OneWay}" Margin="0,4,0,0" />
+                            <Label Content="Budget of the project that will be created" Padding="0,8,0,2" />
+                            <DataGrid ItemsSource="{Binding Preview, Mode=OneWay}" AutoGenerateColumns="False"
+                                      IsReadOnly="True" HeadersVisibility="Column" CanUserSortColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Category" Width="*" Binding="{Binding Category}" />
+                                    <DataGridTextColumn Header="Requested" Width="Auto"
+                                                        Binding="{Binding Requested, StringFormat=\{0:#\,0\}}" />
+                                    <DataGridTextColumn Header="Planned" Width="Auto"
+                                                        Binding="{Binding Planned, StringFormat=\{0:#\,0\}}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                        <Label Content="Rationale (optional)" Padding="0,8,0,2" />
+                        <TextBox MinHeight="70" Padding="3" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="4000"
+                                 Text="{Binding Rationale, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                        <Button Content="_Issue decision" HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0"
+                                Command="{Binding IssueCommand}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="History" Padding="8,3">
+                <r:HistoryGrid />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,12 @@
+<UserControl x:Class="Rpms.Wpf.Decisions.CommitteeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TabControl Margin="4">
+        <TabItem Header="Decisions" Padding="10,3">
+            <ContentControl Content="{Binding Decisions, Mode=OneTime}" Focusable="False" />
+        </TabItem>
+        <TabItem Header="Final evaluation" Padding="10,3">
+            <ContentControl Content="{Binding Evaluations, Mode=OneTime}" Focusable="False" />
+        </TabItem>
+    </TabControl>
+</UserControl>

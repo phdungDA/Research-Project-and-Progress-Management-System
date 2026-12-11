@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:auth="clr-namespace:Rpms.Wpf.Auth"
              xmlns:calls="clr-namespace:Rpms.Wpf.Calls"
+             xmlns:decisions="clr-namespace:Rpms.Wpf.Decisions"
              xmlns:proposals="clr-namespace:Rpms.Wpf.Proposals"
+             xmlns:reviews="clr-namespace:Rpms.Wpf.Reviews"
              xmlns:shell="clr-namespace:Rpms.Wpf.Shell"
              xmlns:users="clr-namespace:Rpms.Wpf.Users">
     <Application.Resources>
@@ -28,6 +30,36 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type proposals:ProposalEditorViewModel}">
             <proposals:ProposalEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:PeerReviewViewModel}">
+            <reviews:PeerReviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:AssignmentViewModel}">
+            <reviews:AssignmentView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:AssignmentDetailViewModel}">
+            <reviews:AssignmentDetailView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:MyReviewsViewModel}">
+            <reviews:MyReviewsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type reviews:ReviewEditorViewModel}">
+            <reviews:ReviewEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:CommitteeViewModel}">
+            <decisions:CommitteeView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:DecisionsViewModel}">
+            <decisions:DecisionsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:DecisionEditorViewModel}">
+            <decisions:DecisionEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:EvaluationsViewModel}">
+            <decisions:EvaluationsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type decisions:EvaluationEditorViewModel}">
+            <decisions:EvaluationEditorView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type shell:ShellViewModel}">
             <shell:ShellView />
