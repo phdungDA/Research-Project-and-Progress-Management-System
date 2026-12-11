@@ -2,6 +2,7 @@ using Rpms.Contracts.Auth;
 using Rpms.Wpf.Api;
 using Rpms.Wpf.Auth;
 using Rpms.Wpf.Calls;
+using Rpms.Wpf.Proposals;
 using Rpms.Wpf.Users;
 
 namespace Rpms.Wpf.Shell;
@@ -35,7 +36,8 @@ public static class ScreenCatalog
             user, user.Roles.Contains(Adm) ? new UserAdminViewModel(api, user.UserId) : null)),
         new("SCR-02", "Calls, Criteria & Committee", [Res, Pi, Ro, Com, Adm],
             (api, user) => new CallsViewModel(api, user.Roles.Contains(Ro))),
-        Pending("SCR-03", "Proposals", Res, Pi, Rev, Ro, Com, Adm),
+        new("SCR-03", "Proposals", [Res, Pi, Rev, Ro, Com, Adm],
+            (api, user) => new ProposalsViewModel(api, user)),
         Pending("SCR-04", "Reviewer Assignment & Peer Review", Ro, Rev),
         Pending("SCR-05", "Decisions & Final Evaluation", Com),
         Pending("SCR-06", "Projects, Milestones & Deliverables", Res, Pi, Ro, Com, Adm),

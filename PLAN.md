@@ -82,11 +82,11 @@ Two team-wide gates:
 - [x] `POST /proposals/import-xml` — XSD → business checks → write in 1 transaction; return every error with line/column
 - [x] `GET /proposals/{id}/export-xml` — validate again before returning
 - [x] SCR-02 Calls, Criteria & Committee (live criteria weight total)
-- [ ] SCR-03 Proposals: list, detail, members, submit/withdraw
+- [x] SCR-03 Proposals: list, detail, members, submit/withdraw
 
 ### Days 9–10 — Finish module A
 
-- [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
+- [x] SCR-03: XML import showing errors by line/column; XML export; history tab
 - [x] SCR-01 Sign-in & User administration
 - [x] `GET /history?entityType=&entityId=` (permission follows the source record)
 - [x] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in `tests/Rpms.Tests/api/RPMS.postman_collection.json`, in business-workflow order (right after `GET /history`, before the WPF screens)

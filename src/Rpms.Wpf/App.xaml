@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:auth="clr-namespace:Rpms.Wpf.Auth"
              xmlns:calls="clr-namespace:Rpms.Wpf.Calls"
+             xmlns:proposals="clr-namespace:Rpms.Wpf.Proposals"
              xmlns:shell="clr-namespace:Rpms.Wpf.Shell"
              xmlns:users="clr-namespace:Rpms.Wpf.Users">
     <Application.Resources>
@@ -21,6 +22,12 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type calls:CallEditorViewModel}">
             <calls:CallEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type proposals:ProposalsViewModel}">
+            <proposals:ProposalsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type proposals:ProposalEditorViewModel}">
+            <proposals:ProposalEditorView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type shell:ShellViewModel}">
             <shell:ShellView />
