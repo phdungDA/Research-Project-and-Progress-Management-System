@@ -1,5 +1,6 @@
 using Rpms.Application.Calls;
 using Rpms.Application.Decisions;
+using Rpms.Application.History;
 using Rpms.Application.Projects;
 using Rpms.Application.Organisations;
 using Rpms.Application.Proposals;
@@ -20,6 +21,7 @@ public static class ApplicationServices
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IDecisionService, DecisionService>();
         services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IHistoryService, HistoryService>();
         return services;
     }
 }
