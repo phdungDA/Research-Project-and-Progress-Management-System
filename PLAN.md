@@ -171,13 +171,13 @@ Two team-wide gates:
 
 ### Days 3–5 — Milestones and budget API (after Gate 1, tested on the 2 seeded ACTIVE projects)
 
-- [ ] `GET /projects/{id}/milestones`
-- [ ] `POST /projects/{id}/milestones` — BR-04 (4)
-- [ ] `PUT /milestones/{id}` — `due_date` locked once COMPLETED
-- [ ] `DELETE /milestones/{id}` — not COMPLETED, no Deliverable
-- [ ] `PATCH /milestones/{id}/progress` — percentage cannot drop once COMPLETED
-- [ ] `GET /projects/{id}/budgets`
-- [ ] `PUT /projects/{id}/budgets` — BR-03 (4): total ≤ approved budget, each line ≥ amount already spent
+- [x] `GET /projects/{id}/milestones`
+- [x] `POST /projects/{id}/milestones` — BR-04 (4)
+- [x] `PUT /milestones/{id}` — `due_date` locked once COMPLETED
+- [x] `DELETE /milestones/{id}` — not COMPLETED, no Deliverable
+- [x] `PATCH /milestones/{id}/progress` — percentage cannot drop once COMPLETED
+- [x] `GET /projects/{id}/budgets`
+- [x] `PUT /projects/{id}/budgets` — BR-03 (4): total ≤ approved budget, each line ≥ amount already spent
 
 ### Days 6–8 — Expenses and deliverables
 
