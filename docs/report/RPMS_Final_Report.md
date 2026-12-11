@@ -21,7 +21,7 @@ In scope: 6 roles, 13 core entities and 9 support tables, a 9-step workflow with
 | Organisations, researchers, reviewers, peer review, decisions, projects, final evaluation | API done |
 | Milestones, budgets, expenses, deliverables | **TODO** |
 | Reports and Dashboard | **TODO** |
-| WPF screens (8) | **TODO** |
+| WPF screens (8) | SCR-01 → SCR-05 done; SCR-06 → SCR-08 **TODO** |
 | Azure deployment, CI | **TODO** |
 
 ## 2. Users and workflow
@@ -144,7 +144,13 @@ Errors are ProblemDetails with `errorCode` and `traceId`:
 
 ## 10. WPF client
 
-**TODO (modules A, B, C).** 8 screens in MVVM, menus by role, server-side paging, validation on the client with API errors shown on the form.
+8 screens in MVVM with a menu by role, server-side paging and sorting, validation on the client and API errors shown on the form.
+
+- SCR-01 → SCR-03: sign-in and users, calls, proposals (modules A and C).
+- SCR-04: the Research Office assigns reviewers; a Reviewer confirms no conflict of interest or declines, scores each criterion with a live total and submits.
+- SCR-05: the committee reads the scores of every round, decides with a preview of the scaled budget and records the final evaluation.
+
+**TODO:** SCR-06 → SCR-08 (module C) and screenshots from the deployed build.
 
 ## 11. Deployment
 

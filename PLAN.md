@@ -109,7 +109,7 @@ Two team-wide gates:
 - [x] Review the module B entities created by A (Organisation, Researcher, Reviewer, Review, Review_Score, COI_Declaration, Decision, Project, Final_Evaluation)
 - [x] Function computing a unit's `faculty_root` (used by BR-01)
 - [x] Design the Seed Data per SRS 5.3 (accounts, units, Calls, proposals in every status); review scores, comments and decision rationales are written by hand, not by AI (SRS 10.2) — [docs/seed-data.md](docs/seed-data.md)
-- [ ] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
+- [x] Minimal Seed Data in `DbInitializer`, merged by the end of day 2 (part of Gate 1): one account per role, the 5 units, 1 PUBLISHED Call with criteria and committee, 2 ACTIVE projects with milestones and budgets, so B and C can test their endpoints from day 3
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
@@ -137,7 +137,7 @@ Two team-wide gates:
 - [x] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
 - [x] `GET /projects`
 - [x] `GET /projects/{id}`
-- [ ] SCR-04 Reviewer assignment & Peer review
+- [x] SCR-04 Reviewer assignment & Peer review
 
 ### Days 9–10 — Final evaluation and full Seed Data
 
@@ -145,7 +145,7 @@ Two team-wide gates:
 - [x] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
 - [x] `PATCH /projects/{id}/close`
 - [x] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
-- [ ] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
+- [x] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
 - [x] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
 ### Days 11–14 — Tests, evidence, submission
