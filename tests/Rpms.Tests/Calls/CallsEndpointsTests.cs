@@ -97,6 +97,22 @@ public class CallsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsApi
         return rows.Select(h => (h.FromStatus, h.ToStatus)).ToList();
     }
 
+    [Fact]
+    public async Task A_failed_creation_keeps_no_call()
+    {
+        var ro = await ClientForAsync(Roles.ResearchOffice);
+        var request = ValidRequest();
+
+        // The history row is written after the call, in the same transaction.
+        var response = await factory.WhileFailingAsync("Workflow_Status_History", "entity_type <> 'CALL'",
+            () => ro.PostAsJsonAsync(CallsUrl, request));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var list = (await ro.GetFromJsonAsync<PagedResult<CallSummaryResponse>>($"{CallsUrl}?search={request.Code}"))!;
+        Assert.Empty(list.Items);
+        await CreateCallAsync(ro, request);
+    }
+
     // ---- create / update / delete ----
 
     [Fact]
