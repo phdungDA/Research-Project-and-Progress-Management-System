@@ -14,6 +14,7 @@ Claude Code (Anthropic), used on the repository for module B.
 | AI-B02 | fix the 4 defects the member reported | code and tests | tests failing before the fix, passing after | `6bf6eb9` | TODO |
 | AI-B03 | final evaluation, close, cancel, full Seed Data (days 9–10) | code, tests, Postman requests | tests, Newman, local run | `b0aa453`, `70e6585` | TODO |
 | AI-B04 | authorization, rollback and workflow tests; drafts of the report, slides, demo script and viva notes (days 11–14) | tests and documents | tests; documents not yet checked by a member | this branch | TODO |
+| AI-B05 | WPF screens SCR-04 and SCR-05 | code and documents | build; temporary UI driver against a seeded throwaway database; not yet checked by a member | this branch | TODO |
 
 ## Prompts (as written by the member, in Vietnamese)
 
@@ -22,6 +23,8 @@ Claude Code (Anthropic), used on the repository for module B.
 - AI-B04: "Đọc kĩ file agents.md và plan.md rồi làm nhiệm vụ của Minh ngày 11-14"
 
 **TODO:** the prompt of AI-B01.
+
+- AI-B05: "làm nốt những phần còn thiếu trong nhiệm vụ của Minh đi"
 
 ## Cases where AI output was corrected (real)
 
