@@ -16,4 +16,9 @@ public sealed class UserDirectory(RpmsDbContext db) : IUserDirectory
             .ToListAsync(ct);
         return ids.ToHashSet();
     }
+
+    public async Task<IReadOnlyDictionary<int, string>> GetEmailsAsync(IReadOnlyCollection<int> userIds, CancellationToken ct) =>
+        await db.Users.AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.Email!, ct);
 }

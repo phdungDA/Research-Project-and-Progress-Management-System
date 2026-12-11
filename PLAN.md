@@ -88,7 +88,7 @@ Two team-wide gates:
 
 - [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
 - [ ] SCR-01 Sign-in & User administration
-- [ ] `GET /history?entityType=&entityId=` (permission follows the source record)
+- [x] `GET /history?entityType=&entityId=` (permission follows the source record)
 - [ ] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in `tests/Rpms.Tests/api/RPMS.postman_collection.json`, in business-workflow order (right after `GET /history`, before the WPF screens)
 - [ ] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
 
