@@ -2817,6 +2817,565 @@
       ]
     },
     {
+      "name": "PI uploads a deliverable",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/deliverables",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Interim report",
+              "type": "text"
+            },
+            {
+              "key": "type",
+              "value": "REPORT",
+              "type": "text"
+            },
+            {
+              "key": "isRequired",
+              "value": "true",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample-deliverable.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('is SUBMITTED', () => pm.expect(pm.response.json().status).to.eql('SUBMITTED'));",
+              "pm.collectionVariables.set('deliverableId', pm.response.json().deliverableId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upload without a file",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/deliverables",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Interim report",
+              "type": "text"
+            },
+            {
+              "key": "type",
+              "value": "REPORT",
+              "type": "text"
+            },
+            {
+              "key": "isRequired",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Research Office cannot upload",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/deliverables",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Interim report",
+              "type": "text"
+            },
+            {
+              "key": "type",
+              "value": "REPORT",
+              "type": "text"
+            },
+            {
+              "key": "isRequired",
+              "value": "true",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample-deliverable.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject without a reason",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/verify",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"REJECTED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI cannot verify",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/verify",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"VERIFIED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Office rejects",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/verify",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"REJECTED\", \"reason\": \"The appendix is missing\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI resubmits",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Interim report, revised",
+              "type": "text"
+            },
+            {
+              "key": "type",
+              "value": "REPORT",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample-deliverable.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is SUBMITTED', () => pm.expect(pm.response.json().status).to.eql('SUBMITTED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Office verifies",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/verify",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{roToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"VERIFIED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is VERIFIED', () => pm.expect(pm.response.json().status).to.eql('VERIFIED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A verified deliverable cannot be resubmitted",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Interim report, revised",
+              "type": "text"
+            },
+            {
+              "key": "type",
+              "value": "REPORT",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample-deliverable.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 409', () => pm.response.to.have.status(409));",
+              "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List the deliverables",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/deliverables?status=VERIFIED",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('1 verified', () => pm.expect(pm.response.json().totalCount).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI gets a read link",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/file",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const link = pm.response.json();",
+              "pm.test('expires in 10 minutes', () => { const left = (new Date(link.expiresAt) - Date.now()) / 1000; pm.expect(left).to.be.within(570, 601); });",
+              "pm.collectionVariables.set('deliverableLink', link.url);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The link downloads the file",
+      "request": {
+        "method": "GET",
+        "url": "{{deliverableLink}}",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is the sample PDF', () => pm.expect(pm.response.text()).to.include('%PDF'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviewer cannot download",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/deliverables/{{deliverableId}}/file",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{rev1Token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "History of the deliverable",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/history?entityType=DELIVERABLE&entityId={{deliverableId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{piToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('4 rows', () => pm.expect(pm.response.json().totalCount).to.eql(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Evaluate with unfinished milestones",
       "request": {
         "method": "POST",

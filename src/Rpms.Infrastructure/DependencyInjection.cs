@@ -9,6 +9,7 @@ using Rpms.Application.Common;
 using Rpms.Application.History;
 using Rpms.Infrastructure.Identity;
 using Rpms.Infrastructure.Persistence;
+using Rpms.Infrastructure.Storage;
 
 namespace Rpms.Infrastructure;
 
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IRpmsDbContext>(sp => sp.GetRequiredService<RpmsDbContext>());
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IProposalXml, ProposalXml>();
+        services.AddFileStorage();
         return services;
     }
 
