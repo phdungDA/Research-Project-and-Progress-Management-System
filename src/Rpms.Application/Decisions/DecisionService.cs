@@ -176,10 +176,13 @@ public sealed class DecisionService(
         var proposal = await db.Proposals.AsNoTracking().SingleOrDefaultAsync(p => p.ProposalId == proposalId, ct)
             ?? throw new NotFoundException("Proposal", proposalId);
 
-        // SRS 4.4 and 7.2: RO and the committee of the call see everything; the PI sees decided rounds without
-        // reviewer names; the Admin reads decisions and average scores, not the individual reviews.
+        // SRS 4.4 and 7.2: RO and the committee of the call see everything, but a committee user who is a member of the
+        // proposal gets no committee view; the PI sees decided rounds without reviewer names; the Admin reads decisions
+        // and average scores, not the individual reviews.
         var full = user.IsInRole(Roles.ResearchOffice)
-                   || (user.IsInRole(Roles.Committee) && await access.IsProposalCommitteeAsync(proposalId, ct));
+                   || (user.IsInRole(Roles.Committee)
+                       && await access.IsProposalCommitteeAsync(proposalId, ct)
+                       && !await access.IsProposalMemberAsync(proposalId, ct));
         var asPi = user.IsInRole(Roles.PrincipalInvestigator) && await access.IsProposalPiAsync(proposalId, ct);
         var asAdmin = user.IsInRole(Roles.Admin);
         if (!full && !asPi && !asAdmin)

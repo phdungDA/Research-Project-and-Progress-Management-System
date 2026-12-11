@@ -144,4 +144,30 @@ public class MasterDataEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rp
         await AssertValidationAsync(await office.PutAsJsonAsync($"{Researchers}/{person.ResearcherId}",
             new ResearcherRequest(unit, "Unlinked", $"r-{Guid.NewGuid():N}@rpms.test")), "userId");
     }
+
+    [Fact]
+    public async Task The_account_of_a_proposal_member_cannot_be_unlinked()
+    {
+        var office = (await _world.AccountAsync(Roles.ResearchOffice)).Client;
+        var unit = await _world.UnitAsync();
+        var pi = await _world.AccountAsync(Roles.PrincipalInvestigator, unit);
+        var (callId, _) = await _world.CallAsync();
+        await _world.ProposalAsync(callId, unit, pi.ResearcherId);
+        var url = $"{Researchers}/{pi.ResearcherId}";
+        var email = $"r-{Guid.NewGuid():N}@rpms.test";
+
+        await AssertValidationAsync(
+            await office.PutAsJsonAsync(url, new ResearcherRequest(unit, "Unlinked", email)), "userId");
+
+        Assert.Equal(pi.UserId, (await ReadAsync<ResearcherResponse>(await office.GetAsync(url))).UserId);
+        await ReadAsync<ResearcherResponse>(await office.PutAsJsonAsync(
+            url, new ResearcherRequest(unit, "Renamed", email, UserId: pi.UserId)));
+
+        // Without a proposal the link can still be removed.
+        var free = await _world.AccountAsync(Roles.Researcher, unit);
+        var updated = await ReadAsync<ResearcherResponse>(await office.PutAsJsonAsync(
+            $"{Researchers}/{free.ResearcherId}",
+            new ResearcherRequest(unit, "Free", $"r-{Guid.NewGuid():N}@rpms.test")));
+        Assert.Null(updated.UserId);
+    }
 }

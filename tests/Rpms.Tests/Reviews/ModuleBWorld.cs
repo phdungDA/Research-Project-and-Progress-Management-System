@@ -50,13 +50,13 @@ public sealed class ModuleBWorld(RpmsApiFactory factory)
         return unit.OrgId;
     });
 
-    /// <summary>An account with one role; with a researcher profile when <paramref name="orgId"/> is given.</summary>
-    public async Task<Account> AccountAsync(string role, int? orgId = null, int? maxQuota = null)
+    /// <summary>An account with one role (or two); with a researcher profile when <paramref name="orgId"/> is given.</summary>
+    public async Task<Account> AccountAsync(string role, int? orgId = null, int? maxQuota = null, string? secondRole = null)
     {
         var admin = await SignInAsync(factory.AdminEmail, factory.AdminPassword);
         var email = $"b-{Guid.NewGuid():N}@rpms.test";
         var password = $"Aa1{Convert.ToHexString(RandomNumberGenerator.GetBytes(8))}";
-        var response = await admin.PostAsJsonAsync("/api/v1/users", new CreateUserRequest(email, password, [role]));
+        var response = await admin.PostAsJsonAsync("/api/v1/users", new CreateUserRequest(email, password, secondRole is null ? [role] : [role, secondRole]));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var userId = (await response.Content.ReadFromJsonAsync<UserResponse>())!.UserId;
 
