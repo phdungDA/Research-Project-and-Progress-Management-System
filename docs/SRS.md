@@ -339,7 +339,7 @@ Each rule is checked in WPF (to report errors early) and must be checked again o
 - **Base URL:** https://\<app-name>.azurewebsites.net/api/v1; the OpenAPI 3.1 document is at /openapi/v1.json and Swagger UI at /swagger.
 - **Formats:** camelCase JSON; dates as "yyyy-MM-dd"; timestamps ISO 8601 UTC (Z suffix); money as decimals with 2 places (VND); enums as upper-case strings.
 - **List queries:** page (default 1), pageSize (default 20, max 100), search, sortBy, sortDir (asc | desc) plus specific filters (status, callId, orgId, researchField, from, to).
-- **HTTP codes:** 200 OK; 201 Created (with a Location header); 204 No Content; 400 malformed data (ERR_VALIDATION, with per-field errors) or XML failing the XSD (ERR_XML_SCHEMA_INVALID); 401 not signed in; 403 insufficient permission; 404 not found (ERR_NOT_FOUND); 409 wrong status/conflict; 422 business rule violation; 500 server error (no stack trace exposed).
+- **HTTP codes:** 200 OK; 201 Created (with a Location header); 204 No Content; 400 malformed data (ERR_VALIDATION, with per-field errors) or XML failing the XSD (ERR_XML_SCHEMA_INVALID); 401 not signed in; 403 insufficient permission; 404 not found (ERR_NOT_FOUND); 409 wrong status/conflict; 415 missing or unsupported Content-Type (ERR_VALIDATION); 422 business rule violation; 500 server error (no stack trace exposed).
 - **Shared DTOs:** the Rpms.Contracts project holds the request/response DTOs and is referenced by both the API and WPF so the two tiers always share the same contract.
 
 #### Paged response — GET /api/v1/proposals?status=SUBMITTED&page=1&pageSize=20&sortBy=submittedAt&sortDir=desc
