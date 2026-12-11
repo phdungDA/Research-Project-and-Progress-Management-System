@@ -151,7 +151,7 @@ Two team-wide gates:
 ### Days 11–14 — Tests, evidence, submission
 
 - [ ] Run the full 9-step workflow on the deployed build, log defects as Issues
-- [ ] Prepare demo data for E2E-01
+- [x] Prepare demo data for E2E-01
 - [ ] Final report, slides, demo video
 - [ ] Rehearse viva questions on modules A and C
 

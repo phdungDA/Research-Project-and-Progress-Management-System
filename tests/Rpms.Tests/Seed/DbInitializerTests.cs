@@ -238,4 +238,21 @@ internal static class SeedTestContent
     public static SeedContent Only(int number) => new(new Dictionary<int, SeedProposalContent> { [number] = Of(number) });
 
     public static SeedContent Complete { get; } = new(Enumerable.Range(1, 12).ToDictionary(n => n, Of));
+
+    /// <summary>Decimal scores, 0 and the maximum; budgets from the whole request down to a very small one.</summary>
+    public static SeedContent Boundary { get; } = new(Enumerable.Range(1, 12).ToDictionary(n => n, AtTheLimits));
+
+    private static SeedProposalContent AtTheLimits(int number)
+    {
+        decimal[] requested = [450, 300, 420, 360, 240, 270, 390, 310, 220];
+        decimal? budget = number > 9 ? null : number % 2 == 0 ? requested[number - 1] * 1_000_000m : 1_000_000m;
+        var round = new SeedRound(
+            new([0m, 0m, 0m], new string('đ', 2000), Recommendation.Reject),
+            new([10m, 9.75m, 5m], "test", Recommendation.Fund),
+            new SeedDecision(budget, new string('đ', 2000)));
+        return new SeedProposalContent(
+            round,
+            number == 5 ? round with { Decision = new SeedDecision(null, "test") } : null,
+            number is 7 or 8 ? new SeedEvaluation(number == 7 ? 0m : 100m, new string('đ', 2000)) : null);
+    }
 }
