@@ -1,5 +1,11 @@
 using Rpms.Application.Calls;
+using Rpms.Application.Decisions;
+using Rpms.Application.History;
+using Rpms.Application.Projects;
+using Rpms.Application.Organisations;
 using Rpms.Application.Proposals;
+using Rpms.Application.Researchers;
+using Rpms.Application.Reviews;
 
 namespace Rpms.Api;
 
@@ -10,6 +16,12 @@ public static class ApplicationServices
     {
         services.AddScoped<ICallService, CallService>();
         services.AddScoped<IProposalService, ProposalService>();
+        services.AddScoped<IOrganisationService, OrganisationService>();
+        services.AddScoped<IResearcherService, ResearcherService>();
+        services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IDecisionService, DecisionService>();
+        services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IHistoryService, HistoryService>();
         return services;
     }
 }

@@ -5,13 +5,13 @@ namespace Rpms.Infrastructure.Seed;
 /// <summary>
 /// ⚠ TEAM MEMBERS ONLY — never fill these values with AI (SRS 10.2, AGENTS.md section 14).
 ///
-/// Until every null below is replaced, DbInitializer loads the accounts, units and the call but
-/// skips the 2 ACTIVE projects.
+/// A proposal below is loaded only when every one of its values is written; the others are skipped with a warning.
+/// Fill them in and restart the API: the proposals that are now complete are added.
 ///
-/// Scores: one per criterion, in this order: Scientific merit (0–10), Feasibility (0–10), Budget (0–5).
-/// Recommendation: Recommendation.Fund / Revise / Reject (add "using Rpms.Domain.Enums;").
-/// ApprovedBudget (VND): more than 0 and at most the requested budget
-/// (first project 450,000,000; second project 300,000,000).
+/// Scores: one per criterion, in this order: Scientific merit (0–10), Feasibility (0–10), Budget (0–5),
+/// written as a list of 3 numbers. Recommendation: Recommendation.Fund / Revise / Reject (add "using Rpms.Domain.Enums;").
+/// ApprovedBudget (VND, APPROVED proposals only): more than 0 and at most the requested budget; otherwise leave null.
+/// Evaluation score: 0–100.
 /// </summary>
 public static class HandWrittenSeedContent
 {

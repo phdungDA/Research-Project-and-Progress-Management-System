@@ -88,7 +88,7 @@ Two team-wide gates:
 
 - [ ] SCR-03: XML import showing errors by line/column; XML export; history tab
 - [ ] SCR-01 Sign-in & User administration
-- [ ] `GET /history?entityType=&entityId=` (permission follows the source record)
+- [x] `GET /history?entityType=&entityId=` (permission follows the source record)
 - [ ] Postman requests with assertions for Auth, Users, Calls, Proposals, XML and History in `tests/Rpms.Tests/api/RPMS.postman_collection.json`, in business-workflow order (right after `GET /history`, before the WPF screens)
 - [ ] Tests: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-15, TC-16, TC-19, TC-22, TC-24, TC-31, TC-33
 
@@ -113,45 +113,45 @@ Two team-wide gates:
 
 ### Days 3–5 — Master data and peer review API (after Gate 1)
 
-- [ ] `GET /organisations`
-- [ ] `POST /organisations`
-- [ ] `PUT /organisations/{id}`
-- [ ] `GET /researchers`
-- [ ] `GET /researchers/{id}`
-- [ ] `POST /researchers`
-- [ ] `PUT /researchers/{id}`
-- [ ] `GET /reviewers`
-- [ ] `POST /reviewers`
-- [ ] `POST /proposals/{id}/reviewers` — list of ≥ 2 on first assignment, BR-01, BR-07, move to UNDER_REVIEW in the same transaction
-- [ ] `GET /reviews` (my reviews / the RO's view)
-- [ ] `GET /reviews/{id}` (a Reviewer sees only their own)
-- [ ] `POST /reviews/{id}/accept` (sets `coi_confirmed_at`)
-- [ ] `PUT /reviews/{id}/scores` (requires `coi_confirmed_at`)
-- [ ] `POST /reviews/{id}/submit` — compute `total_score` per SRS 6.3
-- [ ] `POST /reviews/{id}/decline` — a COI reason creates a `COI_Declaration`
+- [x] `GET /organisations`
+- [x] `POST /organisations`
+- [x] `PUT /organisations/{id}`
+- [x] `GET /researchers`
+- [x] `GET /researchers/{id}`
+- [x] `POST /researchers`
+- [x] `PUT /researchers/{id}`
+- [x] `GET /reviewers`
+- [x] `POST /reviewers`
+- [x] `POST /proposals/{id}/reviewers` — list of ≥ 2 on first assignment, BR-01, BR-07, move to UNDER_REVIEW in the same transaction
+- [x] `GET /reviews` (my reviews / the RO's view)
+- [x] `GET /reviews/{id}` (a Reviewer sees only their own)
+- [x] `POST /reviews/{id}/accept` (sets `coi_confirmed_at`)
+- [x] `PUT /reviews/{id}/scores` (requires `coi_confirmed_at`)
+- [x] `POST /reviews/{id}/submit` — compute `total_score` per SRS 6.3
+- [x] `POST /reviews/{id}/decline` — a COI reason creates a `COI_Declaration`
 
 ### Days 6–8 — Decisions and project creation
 
-- [ ] `GET /proposals/{id}/decisions` (score per review, round average)
-- [ ] `POST /proposals/{id}/decisions` — BR-05, BR-08; APPROVED requires `approvedBudget`, `startDate`
-- [ ] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
-- [ ] `GET /projects`
-- [ ] `GET /projects/{id}`
+- [x] `GET /proposals/{id}/decisions` (score per review, round average)
+- [x] `POST /proposals/{id}/decisions` — BR-05, BR-08; APPROVED requires `approvedBudget`, `startDate`
+- [x] Create the Project on APPROVED in the same transaction: `end_date`, copy milestones by `target_month`, scale budget lines proportionally (SRS 5.2)
+- [x] `GET /projects`
+- [x] `GET /projects/{id}`
 - [ ] SCR-04 Reviewer assignment & Peer review
 
 ### Days 9–10 — Final evaluation and full Seed Data
 
 - [ ] `DbInitializer` loads the full SRS 5.3 Seed Data, merged by the end of day 9 so the Dashboard has data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
-- [ ] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
-- [ ] `PATCH /projects/{id}/close`
-- [ ] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
+- [x] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
+- [x] `PATCH /projects/{id}/close`
+- [x] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
 - [ ] SCR-05 Committee: Decisions & Final evaluation (preview of the scaled budget)
-- [ ] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
+- [x] Tests: TC-07, TC-08, TC-09, TC-10, TC-11, TC-14, TC-20, TC-23, TC-25, TC-26
 
 ### Days 11–14 — Tests, evidence, submission
 
 - [ ] Run the full 9-step workflow on the deployed build, log defects as Issues
-- [ ] Prepare demo data for E2E-01
+- [x] Prepare demo data for E2E-01
 - [ ] Final report, slides, demo video
 - [ ] Rehearse viva questions on modules A and C
 
