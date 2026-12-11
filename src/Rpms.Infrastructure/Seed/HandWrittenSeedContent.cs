@@ -1,3 +1,5 @@
+using Rpms.Domain.Enums;
+
 namespace Rpms.Infrastructure.Seed;
 
 /// <summary>
@@ -18,16 +20,16 @@ public static class HandWrittenSeedContent
         // 1. APPROVED, ACTIVE project (CALL-2026-01): "Deep learning for quality inspection of printed circuit boards",
         // 18 months, requested 450,000,000.
         [1] = new(Final: new(
-            FirstReview: new(Scores: null, Comments: null, Recommendation: null),
-            SecondReview: new(Scores: null, Comments: null, Recommendation: null),
-            Decision: new(ApprovedBudget: null, Rationale: null))),
+            FirstReview: new(Scores: [7, 8, 5], Comments: "Đề tài có sự chuẩn bị tốt, nội dung rõ ràng, tuy nhiên cần cải thiện thêm về mặt học thuật", Recommendation: Recommendation.Fund),
+            SecondReview: new(Scores: [9, 6, 4], Comments: "Đề tài có sự chuẩn bị tốt về phần kỹ thuật, tính ứng dụng cần được làm rõ hơn, chi phí rõ ràng", Recommendation: Recommendation.Revise),
+            Decision: new(ApprovedBudget: 413000000, Rationale: "Chi phí hợp lý"))),
 
         // 2. APPROVED, ACTIVE project (CALL-2026-01): "Low-cost sensor network for campus air quality monitoring",
         // 12 months, requested 300,000,000.
         [2] = new(Final: new(
-            FirstReview: new(Scores: null, Comments: null, Recommendation: null),
-            SecondReview: new(Scores: null, Comments: null, Recommendation: null),
-            Decision: new(ApprovedBudget: null, Rationale: null))),
+            FirstReview: new(Scores: [10, 9, 5], Comments: "Đề tài tốt, sẽ được ứng dụng trong tương lai, chi phí hợp lý ", Recommendation: Recommendation.Fund),
+            SecondReview: new(Scores: [8, 7, 3], Comments: "Đề tài có sự chuẩn bị kĩ lưỡng, tuy nhiên cần xem lại về chi phí", Recommendation: Recommendation.Reject),
+            Decision: new(ApprovedBudget: 270000000, Rationale: "Đề tài có tiềm năng ứng dụng cao"))),
 
         // 3. APPROVED, ACTIVE project: "Early screening of diabetic retinopathy from fundus images",
         // 24 months, requested 420,000,000.
