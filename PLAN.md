@@ -81,7 +81,7 @@ Two team-wide gates:
 - [x] Load `xml/proposal_metadata.xsd` into an `XmlSchemaSet` (singleton, XXE-safe)
 - [x] `POST /proposals/import-xml` — XSD → business checks → write in 1 transaction; return every error with line/column
 - [x] `GET /proposals/{id}/export-xml` — validate again before returning
-- [ ] SCR-02 Calls, Criteria & Committee (live criteria weight total)
+- [x] SCR-02 Calls, Criteria & Committee (live criteria weight total)
 - [ ] SCR-03 Proposals: list, detail, members, submit/withdraw
 
 ### Days 9–10 — Finish module A
