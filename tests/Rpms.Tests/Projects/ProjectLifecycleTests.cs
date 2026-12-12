@@ -139,6 +139,37 @@ public class ProjectLifecycleTests(RpmsApiFactory factory) : IClassFixture<RpmsA
             HttpStatusCode.UnprocessableEntity, ErrorCodes.ProjectNotReady);
     }
 
+    [Theory]
+    [InlineData(ExpenseStatus.PendingPi)]
+    [InlineData(ExpenseStatus.PendingRo)]
+    public async Task A_pending_expense_blocks_the_evaluation_until_it_is_settled(ExpenseStatus status) // BR-09
+    {
+        var s = await SetupAsync();
+        var expenseId = await _world.DbAsync(async db =>
+        {
+            var expense = new Expense
+            {
+                BudgetId = s.BudgetId, Description = "Test", Amount = 1_000_000m,
+                ExpenseDate = new DateOnly(2026, 2, 1), Status = status, CreatedBy = s.Pi.UserId,
+            };
+            db.Expenses.Add(expense);
+            await db.SaveChangesAsync();
+            return expense.ExpenseId;
+        });
+
+        var blocked = await EvaluateAsync(s.Committee, s.ProjectId);
+        var body = await blocked.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, blocked.StatusCode);
+        Assert.Contains(ErrorCodes.ProjectNotReady, body);
+        Assert.Contains("1 expenses pending approval", body);
+        Assert.Equal(ProjectStatus.Active, await StatusAsync(s.ProjectId));
+
+        await _world.DbAsync(db => db.Expenses.Where(e => e.ExpenseId == expenseId)
+            .ExecuteUpdateAsync(u => u.SetProperty(e => e.Status, ExpenseStatus.Approved)));
+
+        Assert.Equal(HttpStatusCode.Created, (await EvaluateAsync(s.Committee, s.ProjectId)).StatusCode);
+    }
+
     [Fact]
     public async Task Only_a_committee_member_of_the_call_outside_the_project_evaluates() // BR-05
     {

@@ -325,7 +325,7 @@ Each rule is checked in WPF (to report errors early) and must be checked again o
 | BR-06 | Criterion weight total | The weight_percent of a Call's Criteria must sum to exactly 100.00 before publishing; criteria of a published Call cannot be edited. | 422 ERR_CRITERION_WEIGHT_SUM |
 | BR-07 | Reviewer count & quota | The first assignment of each round (Proposal SUBMITTED) must send a list of >= 2 valid Reviewers; on success the Reviews are created and the Proposal moves to UNDER_REVIEW in the same transaction; if one reviewer fails, the whole list is rejected. While UNDER_REVIEW, replacements can be added one by one. A Reviewer's ASSIGNED reviews (across all Calls) must be < max_quota before assignment, also when assignments are sent at the same time. | 422 ERR_MIN_REVIEWERS / ERR_REVIEWER_QUOTA |
 | BR-08 | Enough reviews before a decision | The current round has >= 2 SUBMITTED reviews and no ASSIGNED reviews left. A Reviewer can save scores and submit only after confirming no COI. | 422 ERR_REVIEWS_INCOMPLETE / 409 ERR_COI_NOT_CONFIRMED |
-| BR-09 | Final evaluation conditions | Every Milestone COMPLETED and every Deliverable with is_required = true VERIFIED. | 422 ERR_PROJECT_NOT_READY |
+| BR-09 | Final evaluation conditions | Every Milestone COMPLETED, every Deliverable with is_required = true VERIFIED, and no Expense of the Project still PENDING_PI or PENDING_RO (the PI and the RO settle them before the evaluation). The message states how many of each are outstanding. | 422 ERR_PROJECT_NOT_READY |
 | BR-10 | Status & edit locks | (1) Status changes only as in section 2.2; (2) a Proposal is editable only in DRAFT/REVISION_REQUIRED and deletable only in DRAFT; a Call and its Criteria are editable/deletable only in DRAFT, but its committee list can still be edited while PUBLISHED (section 2.2); (3) milestone updates, deliverable uploads, creating/confirming/approving expenses and budget edits only while the Project is ACTIVE; (4) a COMPLETED Milestone cannot lower its %, change due_date or be deleted; a Milestone with Deliverables cannot be deleted; (5) concurrent updates are blocked with row_version. | 409 ERR_INVALID_STATE_TRANSITION / ERR_CONCURRENCY_CONFLICT |
 
 ### 6.3 Review score formula
@@ -514,7 +514,7 @@ The reporting module uses one aggregate endpoint, GET /api/v1/reports/aggregate,
 | TC-11 | APPROVED decision: requested 450,000,000, approved 420,000,000, startDate 2026-06-01, duration 18 | 201; Project ACTIVE, end_date 2027-11-30; Milestones copied by target_month; Budget total = 420,000,000 (scaled); history rows written. |
 | TC-12 | Create a Milestone with due_date after end_date | 422 ERR_INVALID_DATE_RANGE. |
 | TC-13 | Approve an expense that exceeds the budget line | 422 ERR_BUDGET_EXCEEDED; the expense stays PENDING_RO. |
-| TC-14 | Final evaluation while some milestones are not completed | 422 ERR_PROJECT_NOT_READY. |
+| TC-14 | Final evaluation while some milestones are not completed, or while an expense is still PENDING_PI / PENDING_RO | 422 ERR_PROJECT_NOT_READY (the message gives the number of pending expenses). |
 | TC-15 | Import the 3 sample XML files | Valid file 201; the two invalid files 400 with 1 and 3 errors; the Proposal count is unchanged. |
 | TC-16 | Edit a SUBMITTED proposal | 409 ERR_INVALID_STATE_TRANSITION. |
 | TC-17 | GET /reports/aggregate after approving an expense | budgetUtilisation increases by exactly the approved amount / total budget. |
