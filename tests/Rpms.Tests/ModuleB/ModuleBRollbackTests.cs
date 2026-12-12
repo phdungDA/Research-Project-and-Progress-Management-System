@@ -106,7 +106,8 @@ public class ModuleBRollbackTests(RpmsApiFactory factory) : IClassFixture<RpmsAp
         await ReadAsync<DecisionResponse>(await committee.Client.PostAsJsonAsync(url, approve), HttpStatusCode.Created);
     }
 
-    private async Task<(Account Office, Account Committee, int ProjectId, int ExpenseId)> ProjectAsync()
+    private async Task<(Account Office, Account Committee, int ProjectId, int ExpenseId)> ProjectAsync(
+        ExpenseStatus expenseStatus = ExpenseStatus.PendingRo)
     {
         var unit = await _world.UnitAsync();
         var office = await _world.AccountAsync(Roles.ResearchOffice);
@@ -132,7 +133,7 @@ public class ModuleBRollbackTests(RpmsApiFactory factory) : IClassFixture<RpmsAp
             var expense = new Expense
             {
                 BudgetId = budget.BudgetId, Description = "Test", Amount = 1_000_000m,
-                ExpenseDate = new DateOnly(2026, 2, 1), Status = ExpenseStatus.PendingRo, CreatedBy = pi.UserId,
+                ExpenseDate = new DateOnly(2026, 2, 1), Status = expenseStatus, CreatedBy = pi.UserId,
             };
             db.Expenses.Add(expense);
             await db.SaveChangesAsync();
@@ -163,7 +164,8 @@ public class ModuleBRollbackTests(RpmsApiFactory factory) : IClassFixture<RpmsAp
     [Fact]
     public async Task A_failed_evaluation_keeps_no_result()
     {
-        var (_, committee, projectId, _) = await ProjectAsync();
+        // BR-09: a PENDING_* expense would stop the evaluation with 422 before the write that this test makes fail.
+        var (_, committee, projectId, _) = await ProjectAsync(ExpenseStatus.Approved);
 
         var response = await WhileFailingAsync("Workflow_Status_History", "entity_type <> 'PROJECT'",
             () => committee.Client.PostAsJsonAsync(

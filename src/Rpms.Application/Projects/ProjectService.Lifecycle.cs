@@ -91,17 +91,23 @@ public sealed partial class ProjectService
         }
     }
 
-    /// <summary>BR-09: every milestone COMPLETED and every required deliverable VERIFIED.</summary>
+    /// <summary>
+    /// BR-09: every milestone COMPLETED, every required deliverable VERIFIED and no expense still
+    /// PENDING_PI / PENDING_RO (the PI and the RO settle them before the evaluation).
+    /// </summary>
     private async Task EnsureReadyForEvaluationAsync(int projectId, CancellationToken ct)
     {
         var milestones = await db.Milestones
             .CountAsync(m => m.ProjectId == projectId && m.Status != MilestoneStatus.Completed, ct);
         var deliverables = await db.Deliverables.CountAsync(
             d => d.ProjectId == projectId && d.IsRequired && d.Status != DeliverableStatus.Verified, ct);
-        if (milestones > 0 || deliverables > 0)
+        var pendingExpenses = await db.Expenses.CountAsync(
+            e => e.Budget!.ProjectId == projectId
+                 && (e.Status == ExpenseStatus.PendingPi || e.Status == ExpenseStatus.PendingRo), ct);
+        if (milestones > 0 || deliverables > 0 || pendingExpenses > 0)
         {
             throw new BusinessRuleException(ErrorCodes.ProjectNotReady,
-                $"Project {projectId} still has {milestones} milestones not completed and {deliverables} required deliverables not verified.");
+                $"Project {projectId} still has {milestones} milestones not completed, {deliverables} required deliverables not verified and {pendingExpenses} expenses pending approval.");
         }
     }
 
