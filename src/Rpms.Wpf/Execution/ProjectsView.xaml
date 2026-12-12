@@ -1,0 +1,43 @@
+<UserControl x:Class="Rpms.Wpf.Execution.ProjectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="clr-namespace:Rpms.Wpf.Reviews">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="300" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1.8*" />
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <WrapPanel DockPanel.Dock="Top">
+                <TextBox Width="150" Padding="3" Margin="0,0,6,4" ToolTip="Title or project code"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding SearchAllCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox Width="140" Margin="0,0,6,4" ItemsSource="{Binding StatusFilters, Mode=OneWay}"
+                          SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
+                <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" />
+            </WrapPanel>
+            <r:PagerBar DockPanel.Dock="Bottom" />
+            <DataGrid ItemsSource="{Binding Items, Mode=OneWay}" SelectedItem="{Binding Selected}"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" Sorting="OnSorting">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Code" Width="Auto" SortMemberPath="projectCode"
+                                        Binding="{Binding ProjectCode}" />
+                    <DataGridTextColumn Header="Title" Width="*" MinWidth="140" SortMemberPath="title"
+                                        Binding="{Binding Title}" />
+                    <DataGridTextColumn Header="Status" Width="Auto" SortMemberPath="status"
+                                        Binding="{Binding Status}" />
+                    <DataGridTextColumn Header="Start" Width="Auto" SortMemberPath="startDate"
+                                        Binding="{Binding StartDate, StringFormat=\{0:yyyy-MM-dd\}}" />
+                    <DataGridTextColumn Header="End" Width="Auto" SortMemberPath="endDate"
+                                        Binding="{Binding EndDate, StringFormat=\{0:yyyy-MM-dd\}}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <ContentControl Grid.Column="2" Content="{Binding Detail, Mode=OneWay}" Focusable="False" />
+    </Grid>
+</UserControl>

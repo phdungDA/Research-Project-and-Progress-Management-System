@@ -12,6 +12,7 @@ Claude Code (Anthropic), used on the repository for module C.
 |---|---|---|---|---|---|
 | AI-C01 | Expenses API (days 6–8): 5 endpoints and `RejectPendingExpensesAsync` | code, tests, Postman requests, SRS 7.2 and PLAN.md updates | `dotnet build`, `dotnet test`, Newman run against a temporary local database; not yet reviewed by a member | `e6bcc65` | TODO |
 | AI-C02 | Deliverables API (days 6-8): 5 endpoints, file storage (local and Azure Blob) | code, tests, Postman requests, README, SRS 7.2 and PLAN.md updates | `dotnet build`, `dotnet test`, Newman run with Azurite and a temporary local database; not yet reviewed by a member; not tried against a real Azure account | TODO | TODO |
+| AI-C03 | WPF screens SCR-06 (Projects, Milestones & Deliverables) and SCR-07 (Budget & Expenses): `ApiClient` methods, ViewModels, views, menu wiring, new test project `Rpms.Wpf.Tests` | code, 29 tests (ApiClient, ViewModels, views opened in a WPF window), PLAN.md and AGENTS.md updates | `dotnet build`, `dotnet test`; both screens opened in a test window against a fake API; not run against the real API by a person; not yet reviewed by a member | TODO | TODO |
 
 ## Prompts (as written by the member, in Vietnamese)
 
@@ -61,6 +62,18 @@ AI-C02: "Tôi chưa có Azure Storage Account thật, hãy làm theo hướng t�
 > - Xóa file nháp `task.txt`.
 > - Chạy `dotnet build RPMS.slnx` và `dotnet test RPMS.slnx`, tự sửa mọi lỗi/warning cho đến khi pass 100%.
 > - Tóm tắt các file đã tạo/sửa, điểm cần lưu ý cho nhóm và gợi ý lệnh git commit + tiêu đề/mô tả PR chuẩn.
+
+AI-C03: "đọc và thực hiện toàn bộ yêu cầu trogn file @task" (the file is `task.txt`). It held:
+
+> Hãy đọc kỹ AGENTS.md (mục 4, 6, 7, 8, 11, 12, 15) và docs/SRS.md (mục 4.4 phân quyền, 6.1 mô tả màn hình SCR-06 và SCR-07, 7.1/7.2 JSON contract của Projects, Milestones, Deliverables, Budgets và Expenses).
+>
+> Thực hiện DUY NHẤT Phần 5 của Thành viên C trong PLAN.md (Days 6-8 — Hai màn hình WPF SCR-06 và SCR-07):
+> 1. Bổ sung đầy đủ các hàm gọi API của Projects, Milestones, Deliverables, Budgets và Expenses vào `ApiClient`.
+> 2. Màn hình SCR-06: danh sách dự án (phân trang/lọc/sắp xếp từ server) + chi tiết; Milestones (thêm, sửa, khóa due_date khi COMPLETED, xóa, cập nhật %); Deliverables (chọn file ≤ 20MB PDF/DOCX/ZIP/CSV, upload/nộp lại, mở link SAS, Verify/Reject kèm lý do theo role).
+> 3. Màn hình SCR-07: chọn dự án, bảng Budgets (PI chỉnh khi ACTIVE, tổng so với approved_budget), danh sách Expenses có phân trang/lọc, form tạo khoản chi, nút Confirm (PI), Approve / Reject kèm lý do (Research Office).
+> 4. Validate bằng `INotifyDataErrorInfo`, hiển thị lỗi ProblemDetails/`errors[]`, gắn SCR-06/SCR-07 vào menu, đánh dấu `[x]` trong PLAN.md, cập nhật nhật ký AI-Usage; KHÔNG làm API Reports hay SCR-08.
+>
+> Sau khi code xong: xóa `task.txt`, chạy `dotnet build RPMS.slnx` và `dotnet test RPMS.slnx` cho đến khi pass, kiểm thử các ViewModel/ApiClient mới và khởi chạy thử `Rpms.Wpf`, tóm tắt file đã tạo/sửa và gợi ý lệnh git commit + mô tả PR.
 
 ## What was kept, changed or rejected
 

@@ -69,8 +69,9 @@ RPMS/                          ← repository root
 │  ├─ Rpms.Contracts/          Request/response DTOs shared by the API and WPF
 │  └─ Rpms.Wpf/                WPF application (MVVM)
 ├─ tests/
-│  └─ Rpms.Tests/              Unit + integration tests
-│     └─ api/RPMS*.postman_collection.json
+│  ├─ Rpms.Tests/              Unit + integration tests
+│  │  └─ api/RPMS*.postman_collection.json
+│  └─ Rpms.Wpf.Tests/          WPF ApiClient and ViewModel tests (net10.0-windows)
 └─ xml/                        proposal_metadata.xsd + 3 sample files
 ```
 
@@ -83,6 +84,7 @@ Rpms.Api ──► Rpms.Application ──► Rpms.Domain
    └──► Rpms.Infrastructure ──► Rpms.Application, Rpms.Domain
 Rpms.Wpf ──► Rpms.Contracts   (WPF does NOT reference Domain, Application or Infrastructure)
 Rpms.Tests ──► Api, Application, Domain, Infrastructure, Contracts   (not Wpf: net10.0-windows)
+Rpms.Wpf.Tests ──► Wpf, Contracts
 ```
 
 - `Rpms.Application` reaches the data through an `IRpmsDbContext` interface (declared in Application, implemented in Infrastructure).

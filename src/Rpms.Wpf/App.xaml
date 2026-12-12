@@ -4,6 +4,7 @@
              xmlns:auth="clr-namespace:Rpms.Wpf.Auth"
              xmlns:calls="clr-namespace:Rpms.Wpf.Calls"
              xmlns:decisions="clr-namespace:Rpms.Wpf.Decisions"
+             xmlns:execution="clr-namespace:Rpms.Wpf.Execution"
              xmlns:proposals="clr-namespace:Rpms.Wpf.Proposals"
              xmlns:reviews="clr-namespace:Rpms.Wpf.Reviews"
              xmlns:shell="clr-namespace:Rpms.Wpf.Shell"
@@ -60,6 +61,15 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type decisions:EvaluationEditorViewModel}">
             <decisions:EvaluationEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type execution:ProjectsViewModel}">
+            <execution:ProjectsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type execution:ProjectWorkspaceViewModel}">
+            <execution:ProjectWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type execution:BudgetExpensesViewModel}">
+            <execution:BudgetExpensesView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type shell:ShellViewModel}">
             <shell:ShellView />
