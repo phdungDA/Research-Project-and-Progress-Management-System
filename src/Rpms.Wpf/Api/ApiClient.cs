@@ -12,7 +12,7 @@ namespace Rpms.Wpf.Api;
 /// The only way WPF talks to the API (AGENTS.md section 11). Paths are relative to /api/v1/, for example
 /// "calls?page=1". Every failure is an <see cref="ApiException"/>; a 401 also ends the session.
 /// </summary>
-public sealed class ApiClient
+public sealed partial class ApiClient
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {

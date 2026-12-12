@@ -192,8 +192,8 @@ Two team-wide gates:
 - [x] `PUT /deliverables/{id}` (resubmit after REJECTED)
 - [x] `GET /deliverables/{id}/file` (read-only SAS link, 10 minutes)
 - [x] `PATCH /deliverables/{id}/verify` (RO verifies / rejects with a reason)
-- [ ] SCR-06 Projects, Milestones & Deliverables
-- [ ] SCR-07 Budget & Expenses
+- [x] SCR-06 Projects, Milestones & Deliverables
+- [x] SCR-07 Budget & Expenses
 
 ### Days 9–10 — Reports and Dashboard
 

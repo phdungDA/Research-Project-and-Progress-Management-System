@@ -3,6 +3,7 @@ using Rpms.Wpf.Api;
 using Rpms.Wpf.Auth;
 using Rpms.Wpf.Calls;
 using Rpms.Wpf.Decisions;
+using Rpms.Wpf.Execution;
 using Rpms.Wpf.Proposals;
 using Rpms.Wpf.Reviews;
 using Rpms.Wpf.Users;
@@ -43,8 +44,10 @@ public static class ScreenCatalog
         new("SCR-04", "Reviewer Assignment & Peer Review", [Ro, Rev],
             (api, user) => new PeerReviewViewModel(api, user)),
         new("SCR-05", "Decisions & Final Evaluation", [Com], (api, _) => new CommitteeViewModel(api)),
-        Pending("SCR-06", "Projects, Milestones & Deliverables", Res, Pi, Ro, Com, Adm),
-        Pending("SCR-07", "Budget & Expenses", Res, Pi, Ro, Com, Adm),
+        new("SCR-06", "Projects, Milestones & Deliverables", [Res, Pi, Ro, Com, Adm],
+            (api, user) => new ProjectsViewModel(api, user)),
+        new("SCR-07", "Budget & Expenses", [Res, Pi, Ro, Com, Adm],
+            (api, user) => new BudgetExpensesViewModel(api, user)),
         Pending("SCR-08", "Dashboard & Reports", Pi, Ro, Com, Adm),
     ];
 

@@ -6,4 +6,5 @@
   <Project Path="src/Rpms.Infrastructure/Rpms.Infrastructure.csproj" />
   <Project Path="src/Rpms.Wpf/Rpms.Wpf.csproj" />
   <Project Path="tests/Rpms.Tests/Rpms.Tests.csproj" />
+  <Project Path="tests/Rpms.Wpf.Tests/Rpms.Wpf.Tests.csproj" />
 </Solution>
