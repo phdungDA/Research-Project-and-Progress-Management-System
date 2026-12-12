@@ -495,7 +495,8 @@ The reporting module uses one aggregate endpoint, GET /api/v1/reports/aggregate,
 | Integration test | xUnit + WebApplicationFactory + SQL Server (container or LocalDB) | Real API calls over in-memory HTTP: 401/403 authorization, transaction rollback on failed XML import, paging/filtering/sorting. |
 | API test collection | Postman (tests/Rpms.Tests/api/RPMS*.postman_collection.json + an Azure environment) | Requests following the business workflow with assertions on HTTP codes and JSON fields; run with Newman in GitHub Actions and against the deployed URL. |
 | XML tests | Unit tests + 3 sample files | The valid file is accepted; the 2 invalid files are rejected with the right number of errors; the database is unchanged after rejection. |
-| UI tests | Manual testing with a checklist | Each screen: client validation, API error messages, role-based display. |
+| WPF unit test | xUnit (tests/Rpms.Wpf.Tests, net10.0-windows) | `ApiClient` calls the endpoints of the catalogue and turns ProblemDetails into errors; ViewModels validate on the client, follow the role and status for buttons and show API errors; the screens open without crashing (STA thread). No API or database needed. |
+| UI tests | Manual testing with a checklist | Each screen: client validation, API error messages, role-based display. Automated ViewModel tests complement, but do not replace, the checklist. |
 
 ### 9.2 Representative API test cases
 
@@ -559,7 +560,7 @@ The team uses one shared GitHub repository; each task is an Issue, developed on 
 | Testing & deployment | Unit/integration tests, Postman collection, GitHub Actions, Azure. |
 | AI records & documentation | AI-Usage folder, final report, slides, video. |
 
-Repository structure: src/Rpms.Api, src/Rpms.Application, src/Rpms.Domain, src/Rpms.Infrastructure, src/Rpms.Contracts, src/Rpms.Wpf; tests/Rpms.Tests (unit + integration), tests/Rpms.Tests/api; xml/; docs/ (diagrams, report, slides); AI-Usage/.
+Repository structure: src/Rpms.Api, src/Rpms.Application, src/Rpms.Domain, src/Rpms.Infrastructure, src/Rpms.Contracts, src/Rpms.Wpf; tests/Rpms.Tests (unit + integration), tests/Rpms.Tests/api, tests/Rpms.Wpf.Tests (WPF ApiClient and ViewModel tests); xml/; docs/ (diagrams, report, slides); AI-Usage/.
 
 ### 10.2 AI usage records (Section III of the brief)
 
