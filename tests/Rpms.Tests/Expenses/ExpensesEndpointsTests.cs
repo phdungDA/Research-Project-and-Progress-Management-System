@@ -141,7 +141,7 @@ public class ExpensesEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rpms
     [InlineData(ProjectStatus.Cancelled)]
     [InlineData(ProjectStatus.Evaluated)]
     [InlineData(ProjectStatus.Closed)]
-    public async Task Create_confirm_and_approve_need_an_active_project(ProjectStatus status)
+    public async Task Every_expense_write_needs_an_active_project(ProjectStatus status)
     {
         var s = await _projects.ProjectAsync(status);
         var office = await OfficeAsync();
@@ -155,14 +155,16 @@ public class ExpensesEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rpms
             await s.Pi.Client.PostAsJsonAsync(Url(s.ProjectId), Claim(s.PersonnelId)),
             await PatchAsync(s.Pi, ids[0], "confirm"),
             await PatchAsync(office, ids[1], "approve"),
+            await RejectAsync(s.Pi, ids[0]),
+            await RejectAsync(office, ids[1]),
         })
         {
             await AssertProblemAsync(response, HttpStatusCode.Conflict, ErrorCodes.InvalidStateTransition);
         }
 
         Assert.Equal(2, await CountAsync(s.ProjectId));
-        // Rejecting stays possible: it only clears a claim that can no longer be approved.
-        Assert.Equal(HttpStatusCode.OK, (await RejectAsync(office, ids[1])).StatusCode);
+        Assert.Equal(ExpenseStatus.PendingPi, (await FindAsync(ids[0])).Status);
+        Assert.Equal(ExpenseStatus.PendingRo, (await FindAsync(ids[1])).Status);
     }
 
     // ---- confirm and approve ----
