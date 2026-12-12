@@ -2,10 +2,15 @@ using Rpms.Contracts.Common;
 
 namespace Rpms.Contracts.Researchers;
 
-/// <summary>Query of GET /api/v1/researchers; search matches name or email.</summary>
+/// <summary>
+/// Query of GET /api/v1/researchers; search matches name or email. <c>Role</c> keeps only researchers whose
+/// linked account holds that role, so the Research Office can pick committee members and reviewers.
+/// </summary>
 public class ResearcherListQuery : ListQuery
 {
     public int? OrgId { get; set; }
+
+    public string? Role { get; set; }
 }
 
 public sealed record ResearcherResponse(

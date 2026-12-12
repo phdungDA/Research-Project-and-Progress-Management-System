@@ -21,6 +21,12 @@ public sealed class ResearcherService(IRpmsDbContext db, IUserDirectory userDire
             researchers = researchers.Where(r => r.OrgId == orgId);
         }
 
+        if (!string.IsNullOrWhiteSpace(query.Role))
+        {
+            var holders = userDirectory.UserIdsInRole(query.Role.Trim());
+            researchers = researchers.Where(r => r.UserId != null && holders.Contains(r.UserId.Value));
+        }
+
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim();

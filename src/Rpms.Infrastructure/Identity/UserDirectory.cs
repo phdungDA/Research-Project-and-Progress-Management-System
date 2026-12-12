@@ -17,6 +17,12 @@ public sealed class UserDirectory(RpmsDbContext db) : IUserDirectory
         return ids.ToHashSet();
     }
 
+    public IQueryable<int> UserIdsInRole(string role) =>
+        from ur in db.UserRoles
+        join r in db.Roles on ur.RoleId equals r.Id
+        where r.Name == role
+        select ur.UserId;
+
     public async Task<IReadOnlyDictionary<int, string>> GetEmailsAsync(IReadOnlyCollection<int> userIds, CancellationToken ct) =>
         await db.Users.AsNoTracking()
             .Where(u => userIds.Contains(u.Id))

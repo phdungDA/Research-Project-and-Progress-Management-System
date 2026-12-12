@@ -194,11 +194,11 @@ public partial class CallEditorViewModel : ValidatableViewModel
         Show("Criteria saved.");
     });
 
-    /// <summary>Researchers that have an account. Only the API knows whether an account holds ROLE_COM.</summary>
+    /// <summary>Researchers whose account holds ROLE_COM, the only accounts the API accepts on a committee.</summary>
     [RelayCommand]
     private Task FindCandidatesAsync() => RunAsync(async () =>
     {
-        var query = "researchers?pageSize=100";
+        var query = "researchers?pageSize=100&role=ROLE_COM";
         if (!string.IsNullOrWhiteSpace(CandidateSearch))
         {
             query += $"&search={Uri.EscapeDataString(CandidateSearch.Trim())}";
@@ -211,7 +211,7 @@ public partial class CallEditorViewModel : ValidatableViewModel
             .ToList();
         if (Candidates.Count == 0)
         {
-            Show("No researcher with an account matches.", isError: true);
+            Show("No researcher with a committee account (ROLE_COM) matches.", isError: true);
         }
     });
 

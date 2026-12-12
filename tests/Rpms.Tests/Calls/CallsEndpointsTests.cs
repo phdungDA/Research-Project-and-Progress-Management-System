@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Rpms.Contracts.Auth;
 using Rpms.Contracts.Calls;
 using Rpms.Contracts.Common;
+using Rpms.Contracts.Researchers;
 using Rpms.Contracts.Users;
 using Rpms.Domain;
 using Rpms.Domain.Enums;
@@ -382,6 +383,32 @@ public class CallsEndpointsTests(RpmsApiFactory factory) : IClassFixture<RpmsApi
         await AssertValidationAsync(notCommittee, "userIds");
         await AssertValidationAsync(unknown, "userIds");
         await AssertValidationAsync(duplicate, "userIds");
+    }
+
+    [Fact]
+    public async Task The_office_lists_only_researchers_whose_account_holds_role_com()
+    {
+        var ro = await ClientForAsync(Roles.ResearchOffice);
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        var committee = await CreateAccountAsync(Roles.Committee, Roles.Reviewer);
+        var researcher = await CreateAccountAsync(Roles.Researcher);
+        await LinkResearcherAsync(committee.UserId, $"Committee {tag}");
+        await LinkResearcherAsync(researcher.UserId, $"Researcher {tag}");
+
+        var all = (await ro.GetFromJsonAsync<PagedResult<ResearcherResponse>>($"/api/v1/researchers?search={tag}"))!;
+        var com = (await ro.GetFromJsonAsync<PagedResult<ResearcherResponse>>($"/api/v1/researchers?search={tag}&role={Roles.Committee}"))!;
+        var res = (await ro.GetFromJsonAsync<PagedResult<ResearcherResponse>>($"/api/v1/researchers?search={tag}&role={Roles.Researcher}"))!;
+        var bad = await ro.GetAsync("/api/v1/researchers?role=ROLE_X");
+
+        Assert.Equal(2, all.TotalCount);
+        Assert.Equal(committee.UserId, Assert.Single(com.Items).UserId);
+        Assert.Equal(1, com.TotalCount);
+        Assert.Equal(researcher.UserId, Assert.Single(res.Items).UserId);
+        await AssertValidationAsync(bad, "role");
+
+        var saved = await ro.PutAsJsonAsync($"{CallsUrl}/{(await CreateCallAsync(ro)).CallId}/committee",
+            new ReplaceCommitteeRequest([com.Items[0].UserId!.Value]));
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
     }
 
     [Fact]

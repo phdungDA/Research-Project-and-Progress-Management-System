@@ -1325,6 +1325,70 @@
           ]
         },
         {
+          "name": "Researchers by role",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/researchers?orgId={{orgId}}&role=ROLE_PI",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('only the accounts holding ROLE_PI', () => {",
+                  "  const ids = pm.response.json().items.map(r => r.userId).sort((a, b) => a - b);",
+                  "  const expected = [Number(pm.collectionVariables.get('piUserId')), Number(pm.collectionVariables.get('otherUserId'))].sort((a, b) => a - b);",
+                  "  pm.expect(ids).to.eql(expected);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown role",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/researchers?role=ROLE_X",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION on role', () => { const b = pm.response.json(); pm.expect(b.errorCode).to.eql('ERR_VALIDATION'); pm.expect(b.errors).to.have.property('role'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Set committee",
           "request": {
             "method": "PUT",
