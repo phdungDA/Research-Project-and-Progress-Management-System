@@ -168,6 +168,19 @@
                              DisplayMemberPath="Label" />
                 </DockPanel>
             </TabItem>
+
+            <TabItem Header="History" Padding="10,3">
+                <DataGrid Margin="10" ItemsSource="{Binding History, Mode=OneWay}" AutoGenerateColumns="False"
+                          IsReadOnly="True" HeadersVisibility="Column" CanUserSortColumns="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="When" Width="Auto"
+                                            Binding="{Binding ChangedAt, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" />
+                        <DataGridTextColumn Header="Change" Width="*" Binding="{Binding Change}" />
+                        <DataGridTextColumn Header="By" Width="Auto" Binding="{Binding ChangedBy}" />
+                        <DataGridTextColumn Header="Note" Width="Auto" Binding="{Binding Note}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

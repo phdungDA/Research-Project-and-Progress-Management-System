@@ -7,14 +7,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rpms.Contracts.Calls;
 using Rpms.Contracts.Common;
+using Rpms.Contracts.History;
 using Rpms.Contracts.Researchers;
 using Rpms.Wpf.Api;
 using Rpms.Wpf.Common;
+using Rpms.Wpf.Proposals;
 
 namespace Rpms.Wpf.Calls;
 
 /// <summary>
-/// One call: its information, criteria and committee (SCR-02). The Research Office edits; every other role reads.
+/// One call: its information, criteria, committee and status history (SCR-02). The Research Office edits; every other role reads.
 /// What can be edited follows the status (SRS 2.2): everything while DRAFT, the committee also while PUBLISHED.
 /// </summary>
 public partial class CallEditorViewModel : ValidatableViewModel
@@ -59,6 +61,9 @@ public partial class CallEditorViewModel : ValidatableViewModel
 
     [ObservableProperty]
     private CommitteeEntry? _selectedMember;
+
+    [ObservableProperty]
+    private IReadOnlyList<HistoryRow> _history = [];
 
     [ObservableProperty]
     private string? _message;
@@ -145,6 +150,11 @@ public partial class CallEditorViewModel : ValidatableViewModel
         Fill(saved, keepCriteria: CriteriaDirty, keepCommittee: CommitteeDirty);
         InfoDirty = false;
         await _changed(saved.CallId);
+        if (wasNew)
+        {
+            await LoadHistoryAsync();
+        }
+
         Show(wasNew ? "Call created. Now add its criteria and committee." : "Call saved.");
     });
 
@@ -266,6 +276,7 @@ public partial class CallEditorViewModel : ValidatableViewModel
 
         Fill(await _api.PatchAsync<CallDetailResponse>($"calls/{id}/publish"));
         await _changed(id);
+        await LoadHistoryAsync();
         Show("Call published.");
     });
 
@@ -279,6 +290,7 @@ public partial class CallEditorViewModel : ValidatableViewModel
 
         Fill(await _api.PatchAsync<CallDetailResponse>($"calls/{id}/close"));
         await _changed(id);
+        await LoadHistoryAsync();
         Show("Call closed.");
     });
 
@@ -294,6 +306,34 @@ public partial class CallEditorViewModel : ValidatableViewModel
         InfoDirty = CriteriaDirty = CommitteeDirty = false;
         await _changed(null);
     });
+
+    /// <summary>
+    /// Loads the status changes of the stored call, newest first (SRS 6.1: every detail screen shows its history).
+    /// Every role that may read the call may read its history.
+    /// </summary>
+    public async Task LoadHistoryAsync()
+    {
+        if (CallId is not { } id)
+        {
+            History = [];
+            return;
+        }
+
+        try
+        {
+            var page = await _api.GetAsync<PagedResult<HistoryEntryResponse>>(
+                $"history?entityType=CALL&entityId={id}&pageSize=100&sortDir=desc");
+            History = page.Items.Select(h => new HistoryRow(
+                h.ChangedAt.ToLocalTime(),
+                h.FromStatus is null ? h.ToStatus : $"{h.FromStatus} → {h.ToStatus}",
+                h.ChangedByName ?? (h.ChangedBy is { } user ? $"Account {user}" : "—"),
+                h.Note)).ToList();
+        }
+        catch (ApiException ex)
+        {
+            Show(ex.Message, isError: true);
+        }
+    }
 
     /// <summary>Shows a stored call (or an empty form); parts with unsaved edits can be kept.</summary>
     private void Fill(
