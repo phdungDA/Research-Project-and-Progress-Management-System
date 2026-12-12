@@ -159,9 +159,7 @@ public sealed class ExpenseService(
                 ErrorCodes.NotProjectPi);
         }
 
-        // No ACTIVE check: BR-10 (3) locks creating, confirming and approving. Rejecting is what clears a claim
-        // still pending on a project that has been evaluated or closed.
-        await using var transaction = await LockProjectAsync(projectId, ct);
+        await using var transaction = await LockActiveProjectAsync(projectId, ct);
         var expense = await LoadAsync(expenseId, ct);
         switch (expense.Status)
         {
