@@ -156,7 +156,7 @@ public partial class ProposalEditorViewModel : ValidatableViewModel
 
     public bool CanSubmit => IsPi && IsOpen;
 
-    public bool CanWithdraw => IsPi && Status is "DRAFT" or "SUBMITTED";
+    public bool CanWithdraw => IsPi && Status is "DRAFT" or "SUBMITTED" or "REVISION_REQUIRED";
 
     public bool CanDelete => IsPi && Status == "DRAFT";
 

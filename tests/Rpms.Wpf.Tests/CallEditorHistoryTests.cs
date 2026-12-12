@@ -83,12 +83,12 @@ public sealed class CallEditorHistoryTests
     }
 
     [Fact]
-    public void The_history_tab_of_SCR_02_draws_the_rows()
+    public async Task The_history_tab_of_SCR_02_draws_the_rows()
     {
         var api = new FakeApi((_, _) => FakeApi.Ok(History(
             new HistoryEntryResponse(2, "DRAFT", "PUBLISHED", 3, "RO", DateTime.UtcNow, null))));
         var editor = Editor(api, "PUBLISHED");
-        editor.LoadHistoryAsync().GetAwaiter().GetResult();
+        await editor.LoadHistoryAsync();
 
         // The view is drawn without an Application object: the view smoke tests of other screens create that one.
         Exception? failure = null;
@@ -104,7 +104,7 @@ public sealed class CallEditorHistoryTests
                 Pump(window, () => FindChild<DataGrid>(tabs) is { Items.Count: 1 });
 
                 Assert.Equal("History", ((TabItem)tabs.SelectedItem).Header);
-                Assert.Equal(1, FindChild<DataGrid>(tabs)!.Items.Count);
+                Assert.Single(FindChild<DataGrid>(tabs)!.Items);
                 window.Close();
             }
             catch (Exception ex)
