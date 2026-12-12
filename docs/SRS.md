@@ -79,7 +79,7 @@ Every status change of a Call, Proposal, Review, Project, Deliverable or Expense
 | Step 6 | Plan Milestones & Budget | Principal Investigator | The PI adjusts Milestones within the project dates (BR-04) and the budget per category: total <= approved budget, each line >= amount already spent (BR-03). |
 | Step 7 | Progress & Expenses | PI, Researcher, Research Office | Only while the Project is ACTIVE (BR-10): update Milestone %; record an Expense (expense_date within the project dates, BR-04) → PI confirms → RO approves (BR-03). Overdue milestones are computed, not stored. |
 | Step 8 | Deliverables | PI, Researcher, Research Office | Upload reports, papers, software, datasets linked to a Milestone; the RO verifies them. Deliverable: SUBMITTED → VERIFIED / REJECTED. |
-| Step 9 | Final Evaluation | Committee Member, Research Office | When every Milestone is completed and every required Deliverable is VERIFIED (BR-09), the committee scores the final evaluation; the RO closes the project. Project: ACTIVE → EVALUATED → CLOSED. |
+| Step 9 | Final Evaluation | Committee Member, Research Office | When every Milestone is completed, every required Deliverable is VERIFIED and no Expense is still PENDING_PI / PENDING_RO (BR-09), the committee scores the final evaluation; the RO closes the project. Project: ACTIVE → EVALUATED → CLOSED. |
 
 ### 2.2 State machines of the entities
 
