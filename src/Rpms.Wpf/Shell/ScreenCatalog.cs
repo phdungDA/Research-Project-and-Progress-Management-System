@@ -1,7 +1,8 @@
-using Rpms.Contracts.Auth;
+﻿using Rpms.Contracts.Auth;
 using Rpms.Wpf.Api;
 using Rpms.Wpf.Auth;
 using Rpms.Wpf.Calls;
+using Rpms.Wpf.Dashboard;
 using Rpms.Wpf.Decisions;
 using Rpms.Wpf.Execution;
 using Rpms.Wpf.Proposals;
@@ -48,9 +49,6 @@ public static class ScreenCatalog
             (api, user) => new ProjectsViewModel(api, user)),
         new("SCR-07", "Budget & Expenses", [Res, Pi, Ro, Com, Adm],
             (api, user) => new BudgetExpensesViewModel(api, user)),
-        Pending("SCR-08", "Dashboard & Reports", Pi, Ro, Com, Adm),
+        new("SCR-08", "Dashboard & Reports", [Pi, Ro, Com, Adm], (api, _) => new DashboardViewModel(api)),
     ];
-
-    private static ScreenDefinition Pending(string id, string title, params string[] roles) =>
-        new(id, title, roles, (_, _) => new PlaceholderViewModel(id, title));
 }

@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <UseWPF>true</UseWPF>
+    <!-- SkiaSharp.Views.WPF (a LiveCharts2 dependency) ships net8.0-windows10.0.19041, not net10.0-windows7.0, so NuGet uses its .NET Framework build. -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

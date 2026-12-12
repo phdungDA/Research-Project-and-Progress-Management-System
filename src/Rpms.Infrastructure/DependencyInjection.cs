@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rpms.Application.Auth;
@@ -9,6 +9,7 @@ using Rpms.Application.Common;
 using Rpms.Application.History;
 using Rpms.Infrastructure.Identity;
 using Rpms.Infrastructure.Persistence;
+using Rpms.Infrastructure.Reports;
 using Rpms.Infrastructure.Storage;
 
 namespace Rpms.Infrastructure;
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IProposalXml, ProposalXml>();
         services.AddFileStorage();
+        services.AddSingleton<Rpms.Application.Reports.IReportPdfRenderer, QuestPdfReportRenderer>();
         return services;
     }
 

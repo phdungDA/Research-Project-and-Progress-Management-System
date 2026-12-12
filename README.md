@@ -56,7 +56,7 @@ The collections are in [tests/Rpms.Tests/api](tests/Rpms.Tests/api):
 
 | File | Covers |
 |---|---|
-| `RPMS.postman_collection.json` | Auth, Users, Calls, Proposals, XML, History |
+| `RPMS.postman_collection.json` | Auth, Users, Calls, Proposals, XML, History, Expenses, Reports |
 | `RPMS.master-data-peer-review.postman_collection.json` | Master data, peer review, decisions |
 | `RPMS.milestones-budgets.postman_collection.json` | Project setup, milestones, budgets, deliverables. Uploads `sample-deliverable.pdf`: set the Postman working directory to `tests/Rpms.Tests/api`, or run Newman with `--working-dir tests/Rpms.Tests/api` |
 
