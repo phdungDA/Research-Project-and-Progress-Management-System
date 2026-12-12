@@ -1,6 +1,7 @@
 using FluentValidation;
 using Rpms.Application.Common;
 using Rpms.Contracts.Researchers;
+using Rpms.Domain;
 
 namespace Rpms.Application.Researchers;
 
@@ -38,6 +39,8 @@ public sealed class ResearcherListQueryValidator : ListQueryRules<ResearcherList
     {
         RuleFor(q => q.SortBy).Must(s => s is null || SortFields.Contains(s.ToLowerInvariant()))
             .WithMessage("'Sort By' must be one of: fullName, email.");
+        RuleFor(q => q.Role).Must(r => r is null || Roles.All.Contains(r.Trim()))
+            .WithMessage($"'Role' must be one of: {string.Join(", ", Roles.All)}.");
     }
 }
 
