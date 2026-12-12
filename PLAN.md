@@ -197,11 +197,11 @@ Two team-wide gates:
 
 ### Days 9–10 — Reports and Dashboard
 
-- [ ] `GET /reports/aggregate` — 7 KPIs per SRS 8.2, table by unit, data for 4 charts
-- [ ] `GET /reports/drilldown`
-- [ ] `GET /reports/export?format=json|xml|csv|pdf` (PDF with QuestPDF)
-- [ ] SCR-08 Dashboard with LiveCharts2, date/unit/call/field filters, click-to-drill-down
-- [ ] Tests: TC-12, TC-13, TC-17, TC-18, TC-21, TC-27, TC-28, TC-29, TC-30, TC-32
+- [x] `GET /reports/aggregate` — 7 KPIs per SRS 8.2, table by unit, data for 4 charts
+- [x] `GET /reports/drilldown`
+- [x] `GET /reports/export?format=json|xml|csv|pdf` (PDF with QuestPDF)
+- [x] SCR-08 Dashboard with LiveCharts2, date/unit/call/field filters, click-to-drill-down
+- [x] Tests: TC-12, TC-13, TC-17, TC-18, TC-21, TC-27, TC-28, TC-29, TC-30, TC-32
 
 ### Days 11–14 — Tests, evidence, submission
 

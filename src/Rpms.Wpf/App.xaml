@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:auth="clr-namespace:Rpms.Wpf.Auth"
              xmlns:calls="clr-namespace:Rpms.Wpf.Calls"
+             xmlns:dashboard="clr-namespace:Rpms.Wpf.Dashboard"
              xmlns:decisions="clr-namespace:Rpms.Wpf.Decisions"
              xmlns:execution="clr-namespace:Rpms.Wpf.Execution"
              xmlns:proposals="clr-namespace:Rpms.Wpf.Proposals"
@@ -70,6 +71,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type execution:BudgetExpensesViewModel}">
             <execution:BudgetExpensesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type dashboard:DashboardViewModel}">
+            <dashboard:DashboardView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type shell:ShellViewModel}">
             <shell:ShellView />

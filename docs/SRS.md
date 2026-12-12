@@ -478,12 +478,25 @@ The reporting module uses one aggregate endpoint, GET /api/v1/reports/aggregate,
   },
   "byOrganisation": [
     { "orgId": 2, "orgCode": "FIT", "submitted": 11, "approved": 6, "rejected": 2, "approvalRate": 75.00,
-      "activeProjects": 3, "planned": 1350000000.00, "actual": 558225000.00, "utilisation": 41.35, "overdue": 2 }
+      "activeProjects": 3, "planned": 1350000000.00, "actual": 558225000.00, "utilisation": 41.35, "overdue": 2,
+      "draftCancelled": null }
   ],
+  "total": { "orgId": 0, "orgCode": "TOTAL", "submitted": 11, "approved": 6, "rejected": 2, "approvalRate": 75.00,
+    "activeProjects": 3, "planned": 1350000000.00, "actual": 558225000.00, "utilisation": 41.35, "overdue": 2,
+    "draftCancelled": null },
+  "proposalsByStatus": [ { "orgId": 2, "orgCode": "FIT", "status": "APPROVED", "count": 6 } ],
+  "decisionOutcomes": [ { "outcome": "APPROVED", "count": 6 }, { "outcome": "REJECTED", "count": 2 }, { "outcome": "REVISION_REQUIRED", "count": 1 } ],
   "plannedVsActual": [ { "category": "PERSONNEL", "planned": 700000000.00, "actual": 312000000.00 } ],
   "monthlyExpenditure": [ { "month": "2026-01", "actual": 42500000.00 } ]
 }
 ```
+
+#### Implementation notes (aggregate, drill-down, export)
+
+- **Aggregate query:** `from`, `to`, `orgId`, `callId`, `researchField` and `includeDraftCancelled` (default false). A ratio that has no denominator is `null`. `byOrganisation` has one row per unit that appears in any indicator, ordered by `orgCode`; `total` is the grand total row (`orgId` 0). `draftCancelled` is `null` unless `includeDraftCancelled=true`; then it counts the DRAFT and CANCELLED proposals of the unit by `created_at` within [from, to]. `proposalsByStatus` feeds the stacked bar and `decisionOutcomes` the donut.
+- **Scope (4.4):** RO, COM and Admin see the whole system; a PI sees only the projects and proposals they are a member of, whatever filters are sent. Other roles get 403. An unknown `orgId` is 404; a bad filter is 400 `ERR_VALIDATION`.
+- **Drill-down:** `metric` is one of `proposalVolume`, `approvalRate`, `activeProjects`, `budgetUtilisation`, `milestoneCompletion`, `overdueMilestones`, `plannedVsActual`, with the aggregate filters plus `category`, `month` (yyyy-MM), `status`, `page` and `pageSize` (max 100). It returns a paged list of `{ kind, id, projectId, code, title, orgCode, status, date, amount }`; `kind` is PROPOSAL, PROJECT, MILESTONE or EXPENSE. `approvalRate` lists the decisions of the period (any outcome, so the REVISION_REQUIRED slice of the donut can be opened).
+- **Export:** `format` is `json` (the aggregate response), `xml` (root `<report>`, a null ratio is left out), `csv` (the seven indicators, the summary table with its TOTAL row, planned against actual by category and the monthly series; `N/A` for a null ratio; UTF-8 with BOM) or `pdf` (QuestPDF Community licence). The file name is `rpms-report-<from>-<to>.<ext>`.
 
 ## CHAPTER 9. TESTING AND END-TO-END SCENARIOS
 

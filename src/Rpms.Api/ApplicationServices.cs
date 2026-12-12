@@ -1,4 +1,4 @@
-using Rpms.Application.Budgets;
+﻿using Rpms.Application.Budgets;
 using Rpms.Application.Calls;
 using Rpms.Application.Decisions;
 using Rpms.Application.Deliverables;
@@ -9,6 +9,7 @@ using Rpms.Application.Projects;
 using Rpms.Application.Organisations;
 using Rpms.Application.Proposals;
 using Rpms.Application.Researchers;
+using Rpms.Application.Reports;
 using Rpms.Application.Reviews;
 
 namespace Rpms.Api;
@@ -30,6 +31,7 @@ public static class ApplicationServices
         services.AddScoped<IBudgetService, BudgetService>();
         services.AddScoped<IDeliverableService, DeliverableService>();
         services.AddScoped<IExpenseService, ExpenseService>();
+        services.AddScoped<IReportService, ReportService>();
         return services;
     }
 }

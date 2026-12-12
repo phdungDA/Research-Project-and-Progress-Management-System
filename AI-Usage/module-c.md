@@ -13,6 +13,7 @@ Claude Code (Anthropic), used on the repository for module C.
 | AI-C01 | Expenses API (days 6–8): 5 endpoints and `RejectPendingExpensesAsync` | code, tests, Postman requests, SRS 7.2 and PLAN.md updates | `dotnet build`, `dotnet test`, Newman run against a temporary local database; not yet reviewed by a member | `e6bcc65` | TODO |
 | AI-C02 | Deliverables API (days 6-8): 5 endpoints, file storage (local and Azure Blob) | code, tests, Postman requests, README, SRS 7.2 and PLAN.md updates | `dotnet build`, `dotnet test`, Newman run with Azurite and a temporary local database; not yet reviewed by a member; not tried against a real Azure account | TODO | TODO |
 | AI-C03 | WPF screens SCR-06 (Projects, Milestones & Deliverables) and SCR-07 (Budget & Expenses): `ApiClient` methods, ViewModels, views, menu wiring, new test project `Rpms.Wpf.Tests` | code, 29 tests (ApiClient, ViewModels, views opened in a WPF window), PLAN.md and AGENTS.md updates | `dotnet build`, `dotnet test`; both screens opened in a test window against a fake API; not run against the real API by a person; not yet reviewed by a member | TODO | TODO |
+| AI-C04 | Reports API (days 9-10): `GET /reports/aggregate`, `/drilldown`, `/export` (json, xml, csv, pdf with QuestPDF) and WPF screen SCR-08 with LiveCharts2 (7 cards, summary table, 4 charts, click-to-drill-down, export) | code, 18 integration tests, 15 WPF tests, Postman requests (folder 09), SRS 8.1/8.3 notes and PLAN.md updates | `dotnet build`, `dotnet test`, Newman run of `RPMS.postman_collection.json` against a temporary LocalDB database (136 requests, 219 assertions, 0 failed), SCR-08 opened in a test window against a fake API; Context7 was unreachable, so the QuestPDF and LiveCharts2 APIs were checked by compiling only; not run against a real database by a person; not yet reviewed by a member | TODO | TODO |
 
 ## Prompts (as written by the member, in Vietnamese)
 
@@ -74,6 +75,18 @@ AI-C03: "đọc và thực hiện toàn bộ yêu cầu trogn file @task" (the f
 > 4. Validate bằng `INotifyDataErrorInfo`, hiển thị lỗi ProblemDetails/`errors[]`, gắn SCR-06/SCR-07 vào menu, đánh dấu `[x]` trong PLAN.md, cập nhật nhật ký AI-Usage; KHÔNG làm API Reports hay SCR-08.
 >
 > Sau khi code xong: xóa `task.txt`, chạy `dotnet build RPMS.slnx` và `dotnet test RPMS.slnx` cho đến khi pass, kiểm thử các ViewModel/ApiClient mới và khởi chạy thử `Rpms.Wpf`, tóm tắt file đã tạo/sửa và gợi ý lệnh git commit + mô tả PR.
+
+AI-C04: "Đọc và thực hiện toàn bộ yêu cầu trong file @task.txt" (the file is `task.txt`). It held:
+
+> Hãy đọc kỹ AGENTS.md (mục 2, 4, 5, 6, 7, 8, 9, 11, 12, 15) và docs/SRS.md (mục 4.4, 6.1 SCR-08, 7.1/7.2 Reports, 8.1/8.2, 9.2).
+>
+> Thực hiện DUY NHẤT Phần 6 của Thành viên C trong PLAN.md (Days 9-10 — Reports API và màn hình WPF SCR-08 Dashboard):
+> 1. Kiểm tra các package đã cài (QuestPDF Community, LiveChartsCore.SkiaSharpView.WPF); thiếu thì cài đúng phiên bản tương thích .NET 10.
+> 2. Reports API: `GET /reports/aggregate` (lọc ngày, đơn vị, đợt gọi, lĩnh vực; 7 KPI, bảng theo đơn vị, dữ liệu 4 biểu đồ, GROUP BY trên SQL, mẫu số 0 trả về null), `GET /reports/drilldown`, `GET /reports/export?format=json|xml|csv|pdf`.
+> 3. WPF `SCR-08`: bộ lọc, nút tải lại và xuất (SaveFileDialog), 7 thẻ KPI, bảng theo đơn vị, biểu đồ LiveCharts2, click-to-drill-down, gắn vào menu.
+> 4. Không sửa file dùng chung nếu không bắt buộc; test đầy đủ 3 endpoints (7 công thức, mẫu số 0, lọc, drilldown, 4 định dạng, 403) và ViewModel/ApiClient của SCR-08; Postman; đánh dấu `[x]` Days 9-10; thêm dòng AI-C04.
+>
+> Sau khi code xong: xóa `task.txt`, chạy `dotnet build RPMS.slnx` và `dotnet test RPMS.slnx` cho đến khi pass, tóm tắt file, điểm cần lưu ý và gợi ý tiêu đề/mô tả PR.
 
 ## What was kept, changed or rejected
 

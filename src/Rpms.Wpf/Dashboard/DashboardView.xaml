@@ -1,0 +1,222 @@
+<UserControl x:Class="Rpms.Wpf.Dashboard.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:r="clr-namespace:Rpms.Wpf.Reviews">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="FieldError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Card" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTip" Value="Click to see the records" />
+        </Style>
+        <Style x:Key="CardValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="CardLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style x:Key="ChartTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="8">
+        <r:MessageLine DockPanel.Dock="Bottom" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Filters and export -->
+                <WrapPanel>
+                    <StackPanel Margin="0,0,8,6" Width="130">
+                        <Label Content="From" Padding="0,0,0,2" />
+                        <DatePicker x:Name="FromPicker" SelectedDate="{Binding FromDate, ValidatesOnNotifyDataErrors=True}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,6" Width="130">
+                        <Label Content="To" Padding="0,0,0,2" />
+                        <DatePicker x:Name="ToPicker" SelectedDate="{Binding ToDate, ValidatesOnNotifyDataErrors=True}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,6" Width="190">
+                        <Label Content="Unit" Padding="0,0,0,2" />
+                        <ComboBox ItemsSource="{Binding Units, Mode=OneWay}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,6" Width="190">
+                        <Label Content="Call" Padding="0,0,0,2" />
+                        <ComboBox ItemsSource="{Binding Calls, Mode=OneWay}" SelectedItem="{Binding Call}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,6" Width="190">
+                        <Label Content="Research field" Padding="0,0,0,2" />
+                        <ComboBox ItemsSource="{Binding Fields, Mode=OneWay}" SelectedItem="{Binding Field}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <CheckBox Content="Draft / cancelled column" VerticalAlignment="Bottom" Margin="0,0,12,10"
+                              IsChecked="{Binding IncludeDraftCancelled}" />
+                    <Button Content="_Reload" Padding="14,4" Margin="0,0,16,6" VerticalAlignment="Bottom"
+                            Command="{Binding RefreshCommand}" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                        <TextBlock Text="Export" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="Gray" />
+                        <Button Content="JSON" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="json" />
+                        <Button Content="XML" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="xml" />
+                        <Button Content="CSV" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="csv" />
+                        <Button Content="PDF" Padding="10,4" Command="{Binding ExportCommand}" CommandParameter="pdf" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource FieldError}"
+                           Text="{Binding ElementName=ToPicker, Path=(Validation.Errors)/ErrorContent}" />
+                <TextBlock Text="{Binding PeriodText, Mode=OneWay, StringFormat=Period: {0}}" Foreground="Gray" Margin="0,0,0,6" />
+
+                <!-- The seven indicators -->
+                <WrapPanel>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="proposalVolume">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="1 · Proposal volume" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding ProposalVolumeText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="approvalRate">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="2 · Approval rate" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding ApprovalRateText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="activeProjects">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="3 · Active projects" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding ActiveProjectsText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="budgetUtilisation">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="4 · Budget utilisation" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding BudgetUtilisationText, Mode=OneWay}" />
+                            <ProgressBar Height="6" Maximum="100" Margin="0,4,0,0"
+                                         Value="{Binding Report.Kpis.BudgetUtilisation, Mode=OneWay, TargetNullValue=0, FallbackValue=0}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="milestoneCompletion">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="5 · Milestone completion" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding MilestoneCompletionText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding DrillIndicatorCommand}" CommandParameter="overdueMilestones">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Card}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasOverdue}" Value="True">
+                                        <Setter Property="Foreground" Value="Firebrick" />
+                                        <Setter Property="BorderBrush" Value="Firebrick" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="6 · Overdue milestones" />
+                            <TextBlock Style="{StaticResource CardValue}" Text="{Binding OverdueText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Card}" Command="{Binding DrillIndicatorCommand}" CommandParameter="plannedVsActual">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardLabel}" Text="7 · Actual of planned spending" />
+                            <TextBlock Style="{StaticResource CardValue}" FontSize="14" Text="{Binding PlannedVsActualText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <!-- Summary table by unit: click a cell to drill down -->
+                <TextBlock Style="{StaticResource ChartTitle}" Text="Summary by unit (click a cell to see the records)" Margin="0,8,0,2" />
+                <DataGrid x:Name="SummaryGrid" ItemsSource="{Binding Rows, Mode=OneWay}" AutoGenerateColumns="False"
+                          IsReadOnly="True" SelectionUnit="Cell" SelectionMode="Single" HeadersVisibility="Column"
+                          CanUserSortColumns="False" MaxHeight="260" SelectedCellsChanged="OnCellSelected">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding OrgId}" Value="0">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Unit" Width="*" MinWidth="110" Binding="{Binding OrgCode}" />
+                        <DataGridTextColumn Header="Submitted" Width="Auto" Binding="{Binding Submitted}" />
+                        <DataGridTextColumn Header="Approved" Width="Auto" Binding="{Binding Approved}" />
+                        <DataGridTextColumn Header="Rejected" Width="Auto" Binding="{Binding Rejected}" />
+                        <DataGridTextColumn Header="Approval %" Width="Auto"
+                                            Binding="{Binding ApprovalRate, TargetNullValue=N/A, StringFormat=\{0:0.##\}}" />
+                        <DataGridTextColumn Header="Active projects" Width="Auto" Binding="{Binding ActiveProjects}" />
+                        <DataGridTextColumn Header="Planned" Width="Auto" Binding="{Binding Planned, StringFormat=\{0:#\,0\}}" />
+                        <DataGridTextColumn Header="Actual" Width="Auto" Binding="{Binding Actual, StringFormat=\{0:#\,0\}}" />
+                        <DataGridTextColumn Header="Utilisation %" Width="Auto"
+                                            Binding="{Binding Utilisation, TargetNullValue=N/A, StringFormat=\{0:0.##\}}" />
+                        <DataGridTextColumn Header="Overdue" Width="Auto" Binding="{Binding Overdue}" />
+                        <DataGridTextColumn Header="Draft/Cancelled" Width="Auto" Binding="{Binding DraftCancelled}"
+                                            Visibility="Collapsed" x:Name="DraftColumn" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Four charts: click a column, slice or point to drill down -->
+                <UniformGrid Columns="2" Margin="0,10,0,0">
+                    <StackPanel Margin="0,0,6,6">
+                        <TextBlock Style="{StaticResource ChartTitle}" Text="Proposals by unit and status" />
+                        <lvc:CartesianChart Height="260" Series="{Binding StackedSeries}" XAxes="{Binding StackedXAxes}"
+                                            LegendPosition="Bottom" />
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,6">
+                        <TextBlock Style="{StaticResource ChartTitle}" Text="Decision outcomes" />
+                        <lvc:PieChart Height="260" Series="{Binding DonutSeries}" LegendPosition="Bottom" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,6,6">
+                        <TextBlock Style="{StaticResource ChartTitle}" Text="Planned against actual spending by category" />
+                        <lvc:CartesianChart Height="260" Series="{Binding ColumnSeries}" XAxes="{Binding ColumnXAxes}"
+                                            LegendPosition="Bottom" />
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,6">
+                        <TextBlock Style="{StaticResource ChartTitle}" Text="Approved spending by month" />
+                        <lvc:CartesianChart Height="260" Series="{Binding LineSeries}" XAxes="{Binding LineXAxes}" />
+                    </StackPanel>
+                </UniformGrid>
+
+                <!-- Drill-down -->
+                <Border BorderBrush="LightGray" BorderThickness="1" Padding="8" Margin="0,6,0,0"
+                        Visibility="{Binding HasDrill, Mode=OneWay, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <Button DockPanel.Dock="Right" Content="Close" Padding="10,3" Command="{Binding CloseDrillCommand}" />
+                            <TextBlock Text="{Binding DrillTitle, Mode=OneWay}" FontWeight="SemiBold" FontSize="14"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="Previous" Padding="8,3" Command="{Binding DrillPreviousCommand}" />
+                            <TextBlock Text="{Binding DrillPageText, Mode=OneWay}" VerticalAlignment="Center" Margin="8,0" />
+                            <Button Content="Next" Padding="8,3" Command="{Binding DrillNextCommand}" />
+                        </StackPanel>
+                        <DataGrid Margin="0,6,0,0" MaxHeight="300" ItemsSource="{Binding DrillRows, Mode=OneWay}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  CanUserSortColumns="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Kind" Width="Auto" Binding="{Binding Kind}" />
+                                <DataGridTextColumn Header="Code" Width="Auto" Binding="{Binding Code}" />
+                                <DataGridTextColumn Header="Title" Width="*" Binding="{Binding Title}" />
+                                <DataGridTextColumn Header="Unit" Width="Auto" Binding="{Binding OrgCode}" />
+                                <DataGridTextColumn Header="Status" Width="Auto" Binding="{Binding Status}" />
+                                <DataGridTextColumn Header="Date" Width="Auto"
+                                                    Binding="{Binding Date, StringFormat=\{0:yyyy-MM-dd\}}" />
+                                <DataGridTextColumn Header="Amount" Width="Auto"
+                                                    Binding="{Binding Amount, StringFormat=\{0:#\,0\}}" />
+                                <DataGridTextColumn Header="Project" Width="Auto" Binding="{Binding ProjectId}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

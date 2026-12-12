@@ -3830,6 +3830,837 @@
           ]
         }
       ]
+    },
+    {
+      "name": "09 Reports (module C, SCR-08)",
+      "item": [
+        {
+          "name": "Project of the reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('repOrgId', pm.response.json().project.orgId);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('repFrom', day(-365));",
+                  "pm.collectionVariables.set('repTo', day(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office reads the aggregate (7 indicators)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('filters echo the query', () => { pm.expect(r.filters.orgId).to.eql(Number(pm.collectionVariables.get('repOrgId'))); pm.expect(r.filters.from).to.eql(pm.collectionVariables.get('repFrom')); });",
+                  "pm.test('proposal volume', () => pm.expect(r.kpis.proposalVolume).to.eql(1));",
+                  "pm.test('approval rate 100 (1 approved, 0 rejected)', () => pm.expect(r.kpis.approvalRate).to.eql(100));",
+                  "pm.test('one active project', () => pm.expect(r.kpis.activeProjects).to.eql(1));",
+                  "pm.test('utilisation = 10M approved / 100M planned (TC-17)', () => pm.expect(r.kpis.budgetUtilisation).to.eql(10));",
+                  "pm.test('no due milestone: completion is null, nothing overdue', () => { pm.expect(r.kpis.milestoneCompletion).to.eql(null); pm.expect(r.kpis.overdueMilestones).to.eql(0); });",
+                  "pm.test('table row and grand total agree', () => { pm.expect(r.byOrganisation.length).to.eql(1); pm.expect(r.total.orgCode).to.eql('TOTAL'); pm.expect(r.total.actual).to.eql(r.byOrganisation[0].actual); pm.expect(r.total.actual).to.eql(10000000); });",
+                  "pm.test('planned vs actual by category', () => { const p = r.plannedVsActual.find(c => c.category === 'PERSONNEL'); pm.expect(p.planned).to.be.above(0); pm.expect(r.plannedVsActual.reduce((s, c) => s + c.actual, 0)).to.eql(10000000); });",
+                  "pm.test('monthly series sums to the actual', () => pm.expect(r.monthlyExpenditure.reduce((s, m) => s + m.actual, 0)).to.eql(10000000));",
+                  "pm.test('chart data for the stacked bar and the donut', () => { pm.expect(r.proposalsByStatus[0].status).to.eql('APPROVED'); pm.expect(r.decisionOutcomes[0]).to.eql({ outcome: 'APPROVED', count: 1 }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zero denominators return null",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&callId=999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const k = pm.response.json().kpis;",
+                  "pm.test('counts are 0', () => { pm.expect(k.proposalVolume).to.eql(0); pm.expect(k.activeProjects).to.eql(0); pm.expect(k.overdueMilestones).to.eql(0); });",
+                  "pm.test('ratios are null', () => { pm.expect(k.approvalRate).to.eql(null); pm.expect(k.budgetUtilisation).to.eql(null); pm.expect(k.milestoneCompletion).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another research field filters the project out",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&researchField=HUMANITIES",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('no active project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The call and field filters keep the project in",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&callId={{expCallId}}&researchField=ENGINEERING_TECHNOLOGY",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('one active project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The committee reads the aggregate",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{comToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('system-wide', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin reads the aggregate",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The PI sees the project they belong to",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('own project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A PI of another project sees nothing of it",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('outside the scope', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "To before from",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from=2025-05-01&to=2025-04-01",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown research field",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?researchField=MAGIC",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown unit",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?orgId=999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('ERR_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher cannot read reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviewer cannot read reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reports without a token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: active projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('the project', () => { pm.expect(p.totalCount).to.eql(1); pm.expect(p.items[0].kind).to.eql('PROJECT'); pm.expect(p.items[0].id).to.eql(Number(pm.collectionVariables.get('expProjectId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: approved spending",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=budgetUtilisation&category=PERSONNEL",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('EXPENSE rows, all APPROVED', () => { pm.expect(p.items.length).to.be.above(0); p.items.forEach(r => { pm.expect(r.kind).to.eql('EXPENSE'); pm.expect(r.status).to.eql('APPROVED'); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: proposals by status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=proposalVolume&status=APPROVED",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('PROPOSAL rows', () => { const p = pm.response.json(); pm.expect(p.totalCount).to.eql(1); pm.expect(p.items[0].kind).to.eql('PROPOSAL'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: unknown metric",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=nothing",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: the PI of another project gets nothing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty', () => pm.expect(pm.response.json().totalCount).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: reviewer is refused",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export json",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=json",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('json attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.json'); });",
+                  "pm.test('same indicators as the aggregate', () => pm.expect(pm.response.json().kpis.proposalVolume).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export xml",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=xml",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('xml attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xml'); });",
+                  "pm.test('report root with kpis', () => { const t = pm.response.text(); pm.expect(t).to.include('<report>'); pm.expect(t).to.include('<proposalVolume>1</proposalVolume>'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=csv",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('csv attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.csv'); });",
+                  "pm.test('indicators and TOTAL row', () => { const t = pm.response.text(); pm.expect(t).to.include('proposalVolume,1'); pm.expect(t).to.include('budgetUtilisation,10'); pm.expect(t).to.include('TOTAL,'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export pdf",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=pdf",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('pdf attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.pdf'); });",
+                  "pm.test('is a PDF file', () => pm.expect(pm.response.text().startsWith('%PDF-')).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export in an unknown format",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=docx",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher cannot export",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=json",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

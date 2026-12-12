@@ -6,6 +6,7 @@ using Rpms.Contracts.Common;
 using Rpms.Contracts.Expenses;
 using Rpms.Contracts.Milestones;
 using Rpms.Contracts.Projects;
+using Rpms.Wpf.Dashboard;
 using Rpms.Wpf.Execution;
 using Rpms.Wpf.Shell;
 
@@ -110,6 +111,28 @@ public sealed class ExecutionViewsSmokeTests
 
             Assert.Single(vm.Expenses!.List.Items);
             Assert.NotNull(vm.Budget);
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public void SCR_08_opens_and_draws_the_cards_the_table_and_the_four_charts()
+    {
+        OnSta(() =>
+        {
+            EnsureApp();
+            var screen = ScreenCatalog.All.Single(s => s.Id == "SCR-08").CreateViewModel(DashboardTests.Api().Client, FakeApi.User("ROLE_RO"));
+            var window = new Window { Content = new ContentControl { Content = screen }, Width = 1200, Height = 900 };
+            window.Show();
+            var vm = (DashboardViewModel)screen;
+            Pump(window, () => vm.Rows.Count == 2);
+            window.UpdateLayout();
+
+            Assert.Equal(2, vm.Rows.Count);
+            Assert.Equal(3, vm.StackedSeries.Length);
+            Assert.Equal(3, vm.DonutSeries.Length);
+            Assert.Equal(2, vm.ColumnSeries.Length);
+            Assert.Single(vm.LineSeries);
             window.Close();
         });
     }
