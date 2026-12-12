@@ -154,7 +154,9 @@ public partial class CallsViewModel : ObservableObject
             var detail = await _api.GetAsync<CallDetailResponse>($"calls/{callId}");
             if (number == _detailNumber)
             {
-                Editor = CreateEditor(detail);
+                var editor = CreateEditor(detail);
+                Editor = editor;
+                await editor.LoadHistoryAsync();
             }
         }
         catch (ApiException ex)
