@@ -88,7 +88,7 @@ Any transition not listed below is rejected by the API with HTTP 409 ERR_INVALID
 | Entity | Statuses | Valid transitions (actor) |
 |---|---|---|
 | Call | DRAFT, PUBLISHED, CLOSED | DRAFT → PUBLISHED (RO, BR-06); PUBLISHED → CLOSED (RO closes manually, no background job). Deletable while DRAFT. Criteria are locked after publishing; the committee list can still be edited while PUBLISHED. |
-| Proposal | DRAFT, SUBMITTED, UNDER_REVIEW, REVISION_REQUIRED, APPROVED, REJECTED, CANCELLED | DRAFT → SUBMITTED (PI); SUBMITTED → UNDER_REVIEW (RO, same transaction as the first assignment of >= 2 Reviewers); UNDER_REVIEW → APPROVED / REJECTED / REVISION_REQUIRED (COM); REVISION_REQUIRED → SUBMITTED (PI resubmits, round_no + 1; RO assigns reviewers for the new round); DRAFT / SUBMITTED → CANCELLED (PI withdraws). Deletable while DRAFT (PI). |
+| Proposal | DRAFT, SUBMITTED, UNDER_REVIEW, REVISION_REQUIRED, APPROVED, REJECTED, CANCELLED | DRAFT → SUBMITTED (PI); SUBMITTED → UNDER_REVIEW (RO, same transaction as the first assignment of >= 2 Reviewers); UNDER_REVIEW → APPROVED / REJECTED / REVISION_REQUIRED (COM); REVISION_REQUIRED → SUBMITTED (PI resubmits, round_no + 1; RO assigns reviewers for the new round); DRAFT / SUBMITTED / REVISION_REQUIRED → CANCELLED (PI withdraws; from REVISION_REQUIRED instead of resubmitting, so an abandoned proposal does not stay open). Deletable while DRAFT (PI). |
 | Review | ASSIGNED, SUBMITTED, DECLINED | ASSIGNED: the Reviewer confirms no COI (sets coi_confirmed_at, status unchanged); ASSIGNED → SUBMITTED (Reviewer finishes scoring, requires coi_confirmed_at); ASSIGNED → DECLINED (Reviewer declines with reason COI / OTHER; RO assigns a replacement). |
 | Project | ACTIVE, EVALUATED, CLOSED, CANCELLED | Created as ACTIVE when Decision = APPROVED; ACTIVE → EVALUATED (COM, BR-09); EVALUATED → CLOSED (RO); ACTIVE → CANCELLED (RO, reason required; every PENDING_PI / PENDING_RO Expense becomes REJECTED in the same transaction). |
 | Milestone | PLANNED, IN_PROGRESS, COMPLETED | PLANNED → IN_PROGRESS when completion_pct > 0; → COMPLETED when completion_pct = 100. Once COMPLETED, the % cannot drop and due_date cannot change. "Overdue" is computed: due_date < today and not COMPLETED. |
@@ -107,7 +107,7 @@ One account can hold several roles (for example both ROLE_RES and ROLE_REV). ROL
 
 #### 2. Principal Investigator (ROLE_PI)
 - **Manage members:** All Researcher permissions; manage the list of Co-Investigators; each proposal has exactly 1 PI (BR-02).
-- **Submit and withdraw:** Check the conditions (PI, budget, deadline) and submit; withdraw (CANCELLED) before peer review starts; resubmit when revisions are requested.
+- **Submit and withdraw:** Check the conditions (PI, budget, deadline) and submit; withdraw (CANCELLED) before peer review starts; when revisions are requested, either resubmit or withdraw.
 - **Planning and expense confirmation:** Adjust Milestones and Budget after approval; confirm members' expense requests before they go to the Research Office.
 
 #### 3. Reviewer (ROLE_REV)

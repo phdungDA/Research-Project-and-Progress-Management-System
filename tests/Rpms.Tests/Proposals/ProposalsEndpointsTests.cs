@@ -619,6 +619,35 @@ public class ProposalsEndpointsTests(RpmsApiFactory factory) : IClassFixture<Rpm
         Assert.Equal(("SUBMITTED", "CANCELLED"), (await HistoryAsync(submitted.ProposalId))[^1]);
     }
 
+    /// <summary>SRS 2.2: instead of resubmitting, the PI may withdraw a proposal that needs revision.</summary>
+    [Fact]
+    public async Task The_pi_withdraws_a_proposal_that_needs_revision_instead_of_resubmitting()
+    {
+        var pi = await PiAsync();
+        var callId = await CallAsync();
+        var revision = await CreateAsync(pi, NewRequest(callId));
+        await SetStatusAsync(revision.ProposalId, ProposalStatus.RevisionRequired);
+
+        var cancelled = await ReadAsync(await CancelAsync(pi, revision.ProposalId));
+
+        Assert.Equal("CANCELLED", cancelled.Status);
+        Assert.Equal(("REVISION_REQUIRED", "CANCELLED"), (await HistoryAsync(revision.ProposalId))[^1]);
+        await AssertProblemAsync(await SubmitAsync(pi, revision.ProposalId), HttpStatusCode.Conflict, ErrorCodes.InvalidStateTransition);
+    }
+
+    [Theory]
+    [InlineData(ProposalStatus.UnderReview)]
+    [InlineData(ProposalStatus.Approved)]
+    [InlineData(ProposalStatus.Rejected)]
+    public async Task A_proposal_under_review_or_decided_cannot_be_withdrawn(ProposalStatus status)
+    {
+        var pi = await PiAsync();
+        var proposal = await CreateAsync(pi, NewRequest(await CallAsync()));
+        await SetStatusAsync(proposal.ProposalId, status);
+
+        await AssertProblemAsync(await CancelAsync(pi, proposal.ProposalId), HttpStatusCode.Conflict, ErrorCodes.InvalidStateTransition);
+    }
+
     /// <summary>TC-31 (proposal part): DELETE on a SUBMITTED proposal → 409; a DRAFT is removed with its rows.</summary>
     [Fact]
     public async Task TC31_only_a_draft_can_be_deleted()

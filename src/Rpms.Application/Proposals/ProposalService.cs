@@ -342,10 +342,11 @@ public sealed partial class ProposalService(
     {
         var proposal = await FindAsync(proposalId, ct);
         await access.EnsureProposalPiAsync(proposalId, ct);
-        if (proposal.Status is not (ProposalStatus.Draft or ProposalStatus.Submitted))
+        // SRS 2.2: before peer review starts, or instead of resubmitting after REVISION_REQUIRED.
+        if (proposal.Status is not (ProposalStatus.Draft or ProposalStatus.Submitted or ProposalStatus.RevisionRequired))
         {
             throw new StateTransitionException(
-                $"Proposal {proposalId} is {EnumText.ToApi(proposal.Status)}; only DRAFT or SUBMITTED can be withdrawn.");
+                $"Proposal {proposalId} is {EnumText.ToApi(proposal.Status)}; only DRAFT, SUBMITTED or REVISION_REQUIRED can be withdrawn.");
         }
 
         history.Record<ProposalStatus>(WorkflowEntityType.Proposal, proposalId, proposal.Status, ProposalStatus.Cancelled);
