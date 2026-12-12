@@ -16,6 +16,9 @@ public sealed class RpmsApiFactory : WebApplicationFactory<Program>, IAsyncLifet
 {
     private readonly string _databaseName = $"Rpms_Test_{Guid.NewGuid():N}";
 
+    /// <summary>Folder of the files uploaded during this run, removed with the database.</summary>
+    public string FilesPath => Path.Combine(Path.GetTempPath(), _databaseName);
+
     public string AdminEmail { get; } = "admin@rpms.test";
 
     public string AdminPassword { get; } = $"Aa1{Convert.ToHexString(RandomNumberGenerator.GetBytes(12))}";
@@ -27,6 +30,7 @@ public sealed class RpmsApiFactory : WebApplicationFactory<Program>, IAsyncLifet
     {
         builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
         builder.UseEnvironment("Testing");
+        builder.UseSetting("Storage:LocalPath", FilesPath);
         builder.UseSetting("ConnectionStrings:Rpms",
             $@"Server=(localdb)\MSSQLLocalDB;Database={_databaseName};Trusted_Connection=True;TrustServerCertificate=True");
         builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)));
@@ -41,6 +45,11 @@ public sealed class RpmsApiFactory : WebApplicationFactory<Program>, IAsyncLifet
         await using (var scope = Services.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetRequiredService<RpmsDbContext>().Database.EnsureDeletedAsync();
+        }
+
+        if (Directory.Exists(FilesPath))
+        {
+            Directory.Delete(FilesPath, recursive: true);
         }
 
         await base.DisposeAsync();

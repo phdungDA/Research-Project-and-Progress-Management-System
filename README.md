@@ -42,6 +42,12 @@ Development uses LocalDB (`(localdb)\MSSQLLocalDB`, database `Rpms`) by default.
 dotnet user-secrets set "ConnectionStrings:Rpms" "<connection string>" --project src/Rpms.Api
 ```
 
+Deliverable files are kept in a local folder (`%TEMP%/rpms-files`, or `Storage:LocalPath`) until a storage account is configured. To use Azure Blob Storage, set its connection string (it must contain the account key) with User Secrets, or as the App Setting `Storage__ConnectionString` on Azure; never commit it. Production refuses uploads and downloads without it:
+
+```powershell
+dotnet user-secrets set "Storage:ConnectionString" "<storage account connection string>" --project src/Rpms.Api
+```
+
 More commands are in [AGENTS.md section 13](AGENTS.md#13-common-commands).
 
 ## API tests with Postman
@@ -52,6 +58,7 @@ The collections are in [tests/Rpms.Tests/api](tests/Rpms.Tests/api):
 |---|---|
 | `RPMS.postman_collection.json` | Auth, Users, Calls, Proposals, XML, History |
 | `RPMS.master-data-peer-review.postman_collection.json` | Master data, peer review, decisions |
+| `RPMS.milestones-budgets.postman_collection.json` | Project setup, milestones, budgets, deliverables. Uploads `sample-deliverable.pdf`: set the Postman working directory to `tests/Rpms.Tests/api`, or run Newman with `--working-dir tests/Rpms.Tests/api` |
 
 1. Start the API with `dotnet run --project src/Rpms.Api` (`http://localhost:5278`).
 2. In Postman, import a collection and create an environment with `adminEmail` and `adminPassword` (the seed Administrator from User Secrets) and, for another server, `baseUrl`. Never save the password into the collection file.

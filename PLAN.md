@@ -187,11 +187,11 @@ Two team-wide gates:
 - [x] `PATCH /expenses/{id}/approve` (RO) — BR-03 (5), never for a project the RO is a member of
 - [x] `PATCH /expenses/{id}/reject`
 - [x] `RejectPendingExpenses(projectId)` for B's cancel-project endpoint
-- [ ] `GET /projects/{id}/deliverables`
-- [ ] `POST /projects/{id}/deliverables` (multipart, stored in Blob, max 20 MB)
-- [ ] `PUT /deliverables/{id}` (resubmit after REJECTED)
-- [ ] `GET /deliverables/{id}/file` (read-only SAS link, 10 minutes)
-- [ ] `PATCH /deliverables/{id}/verify` (RO verifies / rejects with a reason)
+- [x] `GET /projects/{id}/deliverables`
+- [x] `POST /projects/{id}/deliverables` (multipart, stored in Blob, max 20 MB)
+- [x] `PUT /deliverables/{id}` (resubmit after REJECTED)
+- [x] `GET /deliverables/{id}/file` (read-only SAS link, 10 minutes)
+- [x] `PATCH /deliverables/{id}/verify` (RO verifies / rejects with a reason)
 - [ ] SCR-06 Projects, Milestones & Deliverables
 - [ ] SCR-07 Budget & Expenses
 
