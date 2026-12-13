@@ -57,7 +57,7 @@ jobs:
       - name: Install Newman
         run: npm install --global newman newman-reporter-htmlextra
 
-      - name: Start the API
+      - name: Start the API and run the Postman collections
         shell: pwsh
         run: |
           $suffix = [guid]::NewGuid().ToString('N')
@@ -77,10 +77,9 @@ jobs:
             try { $ready = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
           }
           if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
-
-      - name: Run the Postman collections
-        shell: pwsh
-        run: |
+          # The API is started and used in this one step so the runner cannot clean it up in between.
+          $env:RPMS_ADMIN_EMAIL = 'ci.admin@rpms.edu.vn'
+          $env:RPMS_ADMIN_PASSWORD = $adminPassword
           New-Item -ItemType Directory -Force newman-report | Out-Null
           $failed = $false
           foreach ($name in 'RPMS', 'RPMS.master-data-peer-review', 'RPMS.milestones-budgets') {
@@ -99,7 +98,11 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Get-Process dotnet -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+          Get-Process dotnet, Rpms.Api -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+          Write-Output '--- listeners on 5278'
+          Get-NetTCPConnection -LocalPort 5278 -ErrorAction SilentlyContinue | Format-Table LocalAddress, LocalPort, State, OwningProcess
+          Write-Output '--- GET /swagger/index.html'
+          try { (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode } catch { $_.Exception.Message }
           foreach ($f in 'api.log', 'api.err.log') { if (Test-Path $f) { Write-Output "--- $f (last 80 lines)"; Get-Content $f -Tail 80 } }
 
       - name: Upload the Newman reports
