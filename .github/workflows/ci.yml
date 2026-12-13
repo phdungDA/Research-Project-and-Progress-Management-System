@@ -66,7 +66,7 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "RPMS_ADMIN_PASSWORD=$adminPassword"
           Write-Output "::add-mask::$adminPassword"
           $env:ASPNETCORE_ENVIRONMENT = 'Development'
-          $env:ASPNETCORE_URLS = 'http://localhost:5278'
+          $env:ASPNETCORE_URLS = 'http://127.0.0.1:5278'
           $env:Jwt__SigningKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
           $env:SeedAdmin__Email = 'ci.admin@rpms.edu.vn'
           $env:SeedAdmin__Password = $adminPassword
@@ -74,7 +74,7 @@ jobs:
           $ready = $false
           for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
             Start-Sleep -Seconds 2
-            try { $ready = (Invoke-WebRequest -Uri 'http://localhost:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
+            try { $ready = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
           }
           if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
 
@@ -87,7 +87,7 @@ jobs:
             newman run "tests/Rpms.Tests/api/$name.postman_collection.json" `
               --working-dir tests/Rpms.Tests/api `
               --environment tests/Rpms.Tests/api/RPMS.local.postman_environment.json `
-              --env-var "adminEmail=$env:RPMS_ADMIN_EMAIL" --env-var "adminPassword=$env:RPMS_ADMIN_PASSWORD" `
+              --env-var "baseUrl=http://127.0.0.1:5278" --env-var "adminEmail=$env:RPMS_ADMIN_EMAIL" --env-var "adminPassword=$env:RPMS_ADMIN_PASSWORD" `
               --reporters 'cli,htmlextra,junit' `
               --reporter-htmlextra-export "newman-report/$name.html" `
               --reporter-junit-export "newman-report/$name.xml"
