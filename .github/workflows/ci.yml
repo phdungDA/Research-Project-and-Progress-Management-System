@@ -35,3 +35,131 @@ jobs:
 
       - name: Test
         run: dotnet test RPMS.slnx --no-build
+
+  # Runs the three Postman collections with Newman against an API started on the runner (LocalDB).
+  # The admin account is created from generated credentials that exist only for this job.
+  api-tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Start LocalDB
+        run: sqllocaldb start MSSQLLocalDB
+
+      - name: Build the API
+        run: dotnet build src/Rpms.Api -c Release
+
+      - name: Install Newman
+        run: npm install --global newman newman-reporter-htmlextra
+
+      - name: Start the API
+        shell: pwsh
+        run: |
+          $suffix = [guid]::NewGuid().ToString('N')
+          $adminPassword = "Aa1!$suffix"
+          Add-Content -Path $env:GITHUB_ENV -Value "RPMS_ADMIN_EMAIL=ci.admin@rpms.edu.vn"
+          Add-Content -Path $env:GITHUB_ENV -Value "RPMS_ADMIN_PASSWORD=$adminPassword"
+          Write-Output "::add-mask::$adminPassword"
+          $env:ASPNETCORE_ENVIRONMENT = 'Development'
+          $env:ASPNETCORE_URLS = 'http://localhost:5278'
+          $env:Jwt__SigningKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+          $env:SeedAdmin__Email = 'ci.admin@rpms.edu.vn'
+          $env:SeedAdmin__Password = $adminPassword
+          Start-Process dotnet -ArgumentList 'run --project src/Rpms.Api -c Release --no-build --no-launch-profile' -RedirectStandardOutput api.log -RedirectStandardError api.err.log
+          $ready = $false
+          for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
+            Start-Sleep -Seconds 2
+            try { $ready = (Invoke-WebRequest -Uri 'http://localhost:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
+          }
+          if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
+
+      - name: Run the Postman collections
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force newman-report | Out-Null
+          $failed = $false
+          foreach ($name in 'RPMS', 'RPMS.master-data-peer-review', 'RPMS.milestones-budgets') {
+            newman run "tests/Rpms.Tests/api/$name.postman_collection.json" `
+              --working-dir tests/Rpms.Tests/api `
+              --environment tests/Rpms.Tests/api/RPMS.local.postman_environment.json `
+              --env-var "adminEmail=$env:RPMS_ADMIN_EMAIL" --env-var "adminPassword=$env:RPMS_ADMIN_PASSWORD" `
+              --reporters cli,htmlextra,junit `
+              --reporter-htmlextra-export "newman-report/$name.html" `
+              --reporter-junit-export "newman-report/$name.xml"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Upload the Newman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: |
+            newman-report
+            api.log
+            api.err.log
+
+  # Deploys the API to Azure App Service when code reaches main, then runs the same collections against it.
+  # Needs, in the repository settings: variables AZURE_WEBAPP_NAME and AZURE_API_URL, secrets
+  # AZURE_WEBAPP_PUBLISH_PROFILE, AZURE_ADMIN_EMAIL and AZURE_ADMIN_PASSWORD. Without AZURE_WEBAPP_NAME the job is skipped.
+  deploy:
+    needs: [build-and-test, api-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: windows-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-azure
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish the API
+        run: dotnet publish src/Rpms.Api -c Release -o publish
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+
+      - name: Install Newman
+        run: npm install --global newman newman-reporter-htmlextra
+
+      - name: Run the Postman collections against Azure
+        shell: pwsh
+        env:
+          API_URL: ${{ vars.AZURE_API_URL }}
+          ADMIN_EMAIL: ${{ secrets.AZURE_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.AZURE_ADMIN_PASSWORD }}
+        run: |
+          New-Item -ItemType Directory -Force newman-report | Out-Null
+          $failed = $false
+          foreach ($name in 'RPMS', 'RPMS.master-data-peer-review', 'RPMS.milestones-budgets') {
+            newman run "tests/Rpms.Tests/api/$name.postman_collection.json" `
+              --working-dir tests/Rpms.Tests/api `
+              --environment tests/Rpms.Tests/api/RPMS.azure.postman_environment.json `
+              --env-var "baseUrl=$env:API_URL" --env-var "adminEmail=$env:ADMIN_EMAIL" --env-var "adminPassword=$env:ADMIN_PASSWORD" `
+              --reporters cli,htmlextra,junit `
+              --reporter-htmlextra-export "newman-report/azure-$name.html" `
+              --reporter-junit-export "newman-report/azure-$name.xml"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Upload the Newman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report-azure
+          path: newman-report
