@@ -141,7 +141,7 @@ Two team-wide gates:
 
 ### Days 9–10 — Final evaluation and full Seed Data
 
-- [ ] `DbInitializer` loads the full SRS 5.3 Seed Data, merged by the end of day 9 so the Dashboard has data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
+- [x] `DbInitializer` loads the full SRS 5.3 Seed Data, merged by the end of day 9 so the Dashboard has data (A contributes Calls, Proposals; C contributes Milestones, Expenses over 12 months)
 - [x] `POST /projects/{id}/evaluation` — BR-05, BR-09; grade computed automatically
 - [x] `PATCH /projects/{id}/close`
 - [x] `PATCH /projects/{id}/cancel` — calls C's `RejectPendingExpenses` in the same transaction
