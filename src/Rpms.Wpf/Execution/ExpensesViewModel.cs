@@ -92,16 +92,21 @@ public sealed partial class ExpensesViewModel : PanelViewModel
         (_api, _projectId, _roles, _isActive) = (api, projectId, roles, isActive);
         _changed = changed ?? (() => Task.CompletedTask);
         List = new ExpenseListViewModel(api, projectId, confirm);
+        SelectedHistory = new StatusHistoryViewModel(api, "EXPENSE");
         List.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(List.Selected))
             {
                 NotifyFlags();
+                _ = SelectedHistory.LoadAsync(List.Selected?.ExpenseId);
             }
         };
     }
 
     public ExpenseListViewModel List { get; }
+
+    /// <summary>The status history of the selected expense (SRS 6.1).</summary>
+    public StatusHistoryViewModel SelectedHistory { get; }
 
     public bool CanCreate => _roles.IsMember && _isActive;
 

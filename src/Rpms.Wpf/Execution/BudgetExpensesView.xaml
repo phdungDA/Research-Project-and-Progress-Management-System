@@ -194,6 +194,12 @@
                                         Visibility="{Binding CanReject, Mode=OneWay, Converter={StaticResource Visible}}" />
                             </WrapPanel>
                             <r:MessageLine />
+                            <Expander Header="Status history of the selected expense" Margin="0,8,0,0">
+                                <StackPanel DataContext="{Binding SelectedHistory}">
+                                    <TextBlock Text="{Binding Error, Mode=OneWay}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <r:HistoryGrid MaxHeight="180" />
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
