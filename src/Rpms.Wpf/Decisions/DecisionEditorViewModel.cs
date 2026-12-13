@@ -22,6 +22,7 @@ public partial class DecisionEditorViewModel : DetailViewModel
     private readonly int _proposalId;
     private readonly Func<string, bool> _confirm;
     private readonly Func<Task> _changed;
+    private readonly Func<DateTime> _today;
     private ProposalDecisionsResponse? _decisions;
     private ProposalDetailResponse? _proposal;
     private int _reviewNumber;
@@ -50,10 +51,22 @@ public partial class DecisionEditorViewModel : DetailViewModel
     [ObservableProperty]
     private IReadOnlyList<PreviewLine> _preview = [];
 
-    public DecisionEditorViewModel(ApiClient api, int proposalId, Func<string, bool> confirm, Func<Task> changed)
+    public DecisionEditorViewModel(
+        ApiClient api, int proposalId, Func<string, bool> confirm, Func<Task> changed, Func<DateTime>? today = null)
         : base(api)
     {
         (_proposalId, _confirm, _changed) = (proposalId, confirm, changed);
+        _today = today ?? (() => DateTime.Today);
+    }
+
+    /// <summary>The start date offered for an approval: the 1st of next month (SRS 2.3).</summary>
+    public DateTime DefaultStartDate
+    {
+        get
+        {
+            var today = _today().Date;
+            return new DateTime(today.Year, today.Month, 1).AddMonths(1);
+        }
     }
 
     public IReadOnlyList<StatusOption> Outcomes { get; } =
@@ -113,6 +126,10 @@ public partial class DecisionEditorViewModel : DetailViewModel
     {
         SetErrors(nameof(Outcome));
         OnPropertyChanged(nameof(IsApproval));
+        if (value?.Value == "APPROVED" && StartDate is null)
+        {
+            StartDate = DefaultStartDate; // the committee can still pick another date
+        }
     }
 
     partial void OnApprovedBudgetChanged(string value)
