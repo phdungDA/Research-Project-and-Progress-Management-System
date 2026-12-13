@@ -58,7 +58,7 @@
                   "  pm.collectionVariables.set(who + 'Email', `${who}-${run.toLowerCase()}@rpms.test`);",
                   "}",
                   "pm.collectionVariables.set('chauEmail', `chau-${run.toLowerCase()}@rpms.test`);",
-                  "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
                   "pm.collectionVariables.set('openDate', day(-10));",
                   "pm.collectionVariables.set('closeDate', day(90));",
                   "pm.collectionVariables.set('fiscalYear', new Date().getFullYear());"
@@ -2439,7 +2439,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
                   "pm.collectionVariables.set('expStartDate', day(-60));",
                   "pm.collectionVariables.set('expDate', day(-5));",
                   "pm.collectionVariables.set('expFutureDate', day(3));"
@@ -3931,7 +3931,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
                   "pm.collectionVariables.set('repFrom', day(-365));",
                   "pm.collectionVariables.set('repTo', day(0));"
                 ]
