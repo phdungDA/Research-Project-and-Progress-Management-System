@@ -57,7 +57,7 @@ jobs:
               --working-dir tests/Rpms.Tests/api `
               --environment tests/Rpms.Tests/api/RPMS.azure.postman_environment.json `
               --env-var "baseUrl=$env:API_URL" --env-var "adminEmail=$env:ADMIN_EMAIL" --env-var "adminPassword=$env:ADMIN_PASSWORD" `
-              --reporters cli,htmlextra,junit `
+              --reporters 'cli,htmlextra,junit' `
               --reporter-htmlextra-export "newman-report/azure-$name.html" `
               --reporter-junit-export "newman-report/azure-$name.xml"
             if ($LASTEXITCODE -ne 0) { $failed = $true }
