@@ -95,6 +95,13 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+      - name: Show the API logs when the tests fail
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Process dotnet -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+          foreach ($f in 'api.log', 'api.err.log') { if (Test-Path $f) { Write-Output "--- $f (last 80 lines)"; Get-Content $f -Tail 80 } }
+
       - name: Upload the Newman reports
         if: always()
         uses: actions/upload-artifact@v4
