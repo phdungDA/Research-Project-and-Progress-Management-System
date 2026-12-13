@@ -43,7 +43,7 @@
               "const run = Date.now().toString(36).toUpperCase();",
               "pm.collectionVariables.set(\"run\", run);",
               "pm.collectionVariables.set(\"password\", \"Aa1\" + run + Math.random().toString(36).slice(2, 10));",
-              "const day = offset => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+              "const day = offset => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
               "pm.collectionVariables.set(\"openDate\", day(-10));",
               "pm.collectionVariables.set(\"closeDate\", day(30));"
             ]
