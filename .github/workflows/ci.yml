@@ -70,30 +70,19 @@ jobs:
           $env:Jwt__SigningKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
           $env:SeedAdmin__Email = 'ci.admin@rpms.edu.vn'
           $env:SeedAdmin__Password = $adminPassword
-          function Start-RpmsApi {
-            $script:api = Start-Process dotnet -ArgumentList 'run --project src/Rpms.Api -c Release --no-build --no-launch-profile' -RedirectStandardOutput api.log -RedirectStandardError api.err.log -PassThru
-            $ready = $false
-            for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
-              Start-Sleep -Seconds 2
-              try { $ready = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
-            }
-            if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
+          Start-Process dotnet -ArgumentList 'run --project src/Rpms.Api -c Release --no-build --no-launch-profile' -RedirectStandardOutput api.log -RedirectStandardError api.err.log
+          $ready = $false
+          for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
+            Start-Sleep -Seconds 2
+            try { $ready = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
           }
-          Start-RpmsApi
-          # The API is started and used in this one step so the runner cannot clean it up in between.
+          if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
+          # Newman stops at the first failing request (--bail), so the log ends where the problem is.
           $env:RPMS_ADMIN_EMAIL = 'ci.admin@rpms.edu.vn'
           $env:RPMS_ADMIN_PASSWORD = $adminPassword
           New-Item -ItemType Directory -Force newman-report | Out-Null
           $failed = $false
           foreach ($name in 'RPMS', 'RPMS.master-data-peer-review', 'RPMS.milestones-budgets') {
-            # The API process has been seen to disappear between two collections without a log line.
-            # Record how it ended and start it again on the same database, so one lost process does not hide real failures.
-            $alive = $false
-            try { $alive = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
-            if (-not $alive) {
-              Write-Output "::warning::The API was down before '$name' (process exited: $($api.HasExited), exit code: $($api.ExitCode)). Restarting it."
-              Start-RpmsApi
-            }
             newman run "tests/Rpms.Tests/api/$name.postman_collection.json" `
               --working-dir tests/Rpms.Tests/api `
               --environment tests/Rpms.Tests/api/RPMS.local.postman_environment.json `
