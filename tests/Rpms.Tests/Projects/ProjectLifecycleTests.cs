@@ -16,7 +16,7 @@ using static Rpms.Tests.Reviews.ModuleBWorld;
 
 namespace Rpms.Tests.Projects;
 
-/// <summary>Final evaluation, close and cancel (SRS 2.2, 7.2; BR-05, BR-09; TC-14).</summary>
+/// <summary>Final evaluation, close and cancel (SRS 2.2, 7.2; BR-05, BR-09; TC-14, TC-30).</summary>
 public class ProjectLifecycleTests(RpmsApiFactory factory) : IClassFixture<RpmsApiFactory>
 {
     private readonly ModuleBWorld _world = new(factory);
@@ -216,7 +216,7 @@ public class ProjectLifecycleTests(RpmsApiFactory factory) : IClassFixture<RpmsA
     }
 
     [Fact]
-    public async Task Cancelling_rejects_the_pending_expenses_with_history()
+    public async Task Cancelling_rejects_the_pending_expenses_with_history() // TC-30
     {
         var s = await SetupAsync(completed: false);
         var ids = await _world.DbAsync(async db =>
