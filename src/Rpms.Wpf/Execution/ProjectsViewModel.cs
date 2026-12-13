@@ -39,7 +39,7 @@ public partial class ProjectsViewModel : PagedListViewModel<ProjectSummaryRespon
 
     protected override async Task<DetailViewModel?> CreateDetailAsync(int id)
     {
-        var workspace = new ProjectWorkspaceViewModel(Api, id, _roles, Confirm, _openUrl);
+        var workspace = new ProjectWorkspaceViewModel(Api, id, _roles, Confirm, _openUrl, LoadAsync);
         await workspace.LoadDetailAsync();
         return workspace;
     }

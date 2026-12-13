@@ -19,6 +19,23 @@
         <TextBlock DockPanel.Dock="Top" Text="{Binding Summary, Mode=OneWay}" Foreground="Gray" TextWrapping="Wrap" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding StatusNotice, Mode=OneWay}" Foreground="DarkOrange"
                    TextWrapping="Wrap" Margin="0,2,0,6" />
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6"
+                    Visibility="{Binding HasLifecycleActions, Mode=OneWay, Converter={StaticResource Visible}}">
+            <Button Content="C_lose project" Style="{StaticResource Action}" HorizontalAlignment="Left"
+                    Command="{Binding CloseProjectCommand}"
+                    Visibility="{Binding CanClose, Mode=OneWay, Converter={StaticResource Visible}}" />
+            <StackPanel Visibility="{Binding CanCancel, Mode=OneWay, Converter={StaticResource Visible}}">
+                <Label Content="Reason (required to cancel the project)" Padding="0,0,0,2" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Cancel pro_ject" Style="{StaticResource Action}"
+                            Margin="8,0,0,0" Command="{Binding CancelProjectCommand}" />
+                    <TextBox x:Name="CancelReasonBox" Padding="3" MaxLength="1000"
+                             Text="{Binding CancelReason, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource FieldError}"
+                           Text="{Binding ElementName=CancelReasonBox, Path=(Validation.Errors)/ErrorContent}" />
+            </StackPanel>
+        </StackPanel>
         <r:MessageLine DockPanel.Dock="Bottom" />
         <TabControl>
             <TabItem Header="Milestones" Padding="8,3">
@@ -181,9 +198,18 @@
                                 </WrapPanel>
                             </StackPanel>
                             <r:MessageLine />
+                            <Expander Header="Status history of the selected deliverable" Margin="0,8,0,0">
+                                <StackPanel DataContext="{Binding SelectedHistory}">
+                                    <TextBlock Text="{Binding Error, Mode=OneWay}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <r:HistoryGrid MaxHeight="180" />
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
+            </TabItem>
+            <TabItem Header="History" Padding="8,3">
+                <r:HistoryGrid />
             </TabItem>
         </TabControl>
     </DockPanel>

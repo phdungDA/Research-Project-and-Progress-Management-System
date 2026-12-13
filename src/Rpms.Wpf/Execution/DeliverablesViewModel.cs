@@ -57,7 +57,11 @@ public sealed partial class DeliverablesViewModel : PanelViewModel
     {
         (_api, _projectId, _roles, _isActive) = (api, projectId, roles, isActive);
         _openUrl = openUrl ?? OpenInBrowser;
+        SelectedHistory = new StatusHistoryViewModel(api, "DELIVERABLE");
     }
+
+    /// <summary>The status history of the selected deliverable (SRS 6.1).</summary>
+    public StatusHistoryViewModel SelectedHistory { get; }
 
     public IReadOnlyList<StatusOption> Types { get; } =
         [new("Report", "REPORT"), new("Paper", "PAPER"), new("Software", "SOFTWARE"), new("Dataset", "DATASET")];
@@ -108,6 +112,7 @@ public sealed partial class DeliverablesViewModel : PanelViewModel
         }
 
         NotifyFlags();
+        _ = SelectedHistory.LoadAsync(value?.DeliverableId);
     }
 
     partial void OnTitleChanged(string value) => Check(nameof(Title), TitleError(value));
