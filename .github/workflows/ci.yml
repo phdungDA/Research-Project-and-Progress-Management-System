@@ -121,6 +121,20 @@ jobs:
           try { (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode } catch { $_.Exception.Message }
           foreach ($f in 'api.log', 'api.err.log') { if (Test-Path $f) { Write-Output "--- $f (last 80 lines)"; Get-Content $f -Tail 80 } }
 
+      - name: Summarize the failed Postman tests
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem newman-report -Filter *.xml -ErrorAction SilentlyContinue) {
+            $xml = [xml](Get-Content $file.FullName -Raw)
+            foreach ($case in $xml.SelectNodes('//testcase[failure or error]')) {
+              $node = $case.SelectSingleNode('failure | error')
+              $text = ($node.message + ' ' + $node.InnerText) -replace '\s+', ' '
+              if ($text.Length -gt 300) { $text = $text.Substring(0, 300) }
+              Write-Output "::error title=$($file.BaseName)::$($case.name) => $text"
+            }
+          }
+
       - name: Upload the Newman reports
         if: always()
         uses: actions/upload-artifact@v4
