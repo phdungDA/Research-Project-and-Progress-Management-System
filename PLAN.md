@@ -165,8 +165,8 @@ Two team-wide gates:
 - [x] `ApiClient` (HttpClient + `Rpms.Contracts` DTOs), JWT kept in the session, 401 → back to sign-in, ProblemDetails parsing
 - [x] Sign-in screen (the UI part of SCR-01; A adds user administration)
 - [x] `ApiBaseUrl` in `appsettings.json`
-- [ ] Azure: App Service (.NET 10), Azure SQL, Storage Account (private container)
-- [ ] GitHub Actions on `windows-latest` (the solution contains the WPF project, which does not build on Linux runners): build + test on every PR; deploy the API on merge to `main`
+- [x] Azure: App Service (.NET 10), Azure SQL, Storage Account (private container)
+- [x] GitHub Actions on `windows-latest` (the solution contains the WPF project, which does not build on Linux runners): build + test on every PR; deploy the API on merge to `main`
 - [x] Review the module C entities created by A (Milestone, Deliverable, Budget, Expense)
 
 ### Days 3–5 — Milestones and budget API (after Gate 1, tested on the 2 seeded ACTIVE projects)
@@ -205,8 +205,8 @@ Two team-wide gates:
 
 ### Days 11–14 — Tests, evidence, submission
 
-- [ ] Deploy the API + migrations + Seed to Azure; WPF Release build on GitHub Releases
-- [ ] Postman collection + Azure environment, run with Newman in GitHub Actions (each member adds the requests of their own modules as they finish them; C assembles them and runs the collection against Azure)
+- [x] Deploy the API + migrations + Seed to Azure; WPF Release build on GitHub Releases
+- [x] Postman collection + Azure environment, run with Newman in GitHub Actions (each member adds the requests of their own modules as they finish them; C assembles them and runs the collection against Azure)
 - [ ] API test evidence from real runs against the deployed URL: Newman report and result screenshots
 - [ ] Evidence for E2E-01, E2E-02, E2E-03
 - [ ] Go through the submission checklist (end of this file)
