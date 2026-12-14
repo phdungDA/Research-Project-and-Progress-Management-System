@@ -1,6 +1,7 @@
 <UserControl x:Class="Rpms.Wpf.Decisions.DecisionsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Rpms.Wpf.Theme"
              xmlns:r="clr-namespace:Rpms.Wpf.Reviews">
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
@@ -18,7 +19,7 @@
                 </TextBox>
                 <ComboBox Width="140" Margin="0,0,6,4" ItemsSource="{Binding StatusFilters, Mode=OneWay}"
                           SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
-                <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" />
+                <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
             </WrapPanel>
             <r:PagerBar DockPanel.Dock="Bottom" />
             <DataGrid ItemsSource="{Binding Items, Mode=OneWay}" SelectedItem="{Binding Selected}"

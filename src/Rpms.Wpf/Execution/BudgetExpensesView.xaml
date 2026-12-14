@@ -1,6 +1,7 @@
 <UserControl x:Class="Rpms.Wpf.Execution.BudgetExpensesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Rpms.Wpf.Theme"
              xmlns:r="clr-namespace:Rpms.Wpf.Reviews">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
@@ -8,7 +9,15 @@
             <Setter Property="Foreground" Value="Firebrick" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style x:Key="Action" TargetType="Button">
+        <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="ActionPrimary" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="ActionDanger" TargetType="Button" BasedOn="{StaticResource DangerButton}">
             <Setter Property="Padding" Value="12,4" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
@@ -53,8 +62,8 @@
                     <r:MessageLine DockPanel.Dock="Bottom" />
                     <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"
                                Visibility="{Binding CanEdit, Mode=OneWay, Converter={StaticResource Visible}}">
-                        <Button Content="_Save budget" Style="{StaticResource Action}" Command="{Binding SaveCommand}" />
-                        <Button Content="_Reset" Style="{StaticResource Action}" Command="{Binding ResetCommand}" />
+                        <Button Content="_Save budget" Style="{StaticResource ActionPrimary}" Command="{Binding SaveCommand}" ui:Ui.Glyph="&#xE74E;"/>
+                        <Button Content="_Reset" Style="{StaticResource Action}" Command="{Binding ResetCommand}" ui:Ui.Glyph="&#xE72C;"/>
                     </WrapPanel>
                     <DataGrid Margin="0,6,0,0" ItemsSource="{Binding Lines, Mode=OneWay}" AutoGenerateColumns="False"
                               HeadersVisibility="Column" CanUserSortColumns="False" CanUserAddRows="False"
@@ -100,7 +109,7 @@
                                       SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
                             <ComboBox Width="130" Margin="0,0,6,4" ItemsSource="{Binding CategoryFilters, Mode=OneWay}"
                                       SelectedItem="{Binding CategoryFilter}" DisplayMemberPath="Label" />
-                            <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" />
+                            <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
                         </WrapPanel>
                         <r:PagerBar DockPanel.Dock="Bottom" />
                         <DataGrid ItemsSource="{Binding Items, Mode=OneWay}" SelectedItem="{Binding Selected}"
@@ -115,8 +124,7 @@
                                                     Binding="{Binding Description}" />
                                 <DataGridTextColumn Header="Amount" Width="Auto" SortMemberPath="amount"
                                                     Binding="{Binding Amount, StringFormat=\{0:#\,0\}}" />
-                                <DataGridTextColumn Header="Status" Width="Auto" SortMemberPath="status"
-                                                    Binding="{Binding Status}" />
+                                <DataGridTemplateColumn Header="Status" Width="Auto" SortMemberPath="status" CellTemplate="{StaticResource StatusBadgeCell}" />
                                 <DataGridTextColumn Header="By" Width="Auto" CanUserSort="False"
                                                     Binding="{Binding CreatedByName}" />
                                 <DataGridTextColumn Header="Reject reason" Width="Auto" CanUserSort="False"
@@ -174,8 +182,8 @@
                                            Text="{Binding ElementName=DateBox, Path=(Validation.Errors)/ErrorContent}" />
                                 <TextBlock Style="{StaticResource FieldError}"
                                            Text="{Binding ElementName=InvoiceBox, Path=(Validation.Errors)/ErrorContent}" />
-                                <Button Content="_Create expense" Style="{StaticResource Action}" HorizontalAlignment="Left"
-                                        Margin="0,8,0,0" Command="{Binding CreateCommand}" />
+                                <Button Content="_Create expense" Style="{StaticResource ActionPrimary}" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0" Command="{Binding CreateCommand}" ui:Ui.Glyph="&#xE710;"/>
                             </StackPanel>
                             <StackPanel Visibility="{Binding CanReject, Mode=OneWay, Converter={StaticResource Visible}}">
                                 <Label Content="Reason (required to reject)" Padding="0,8,0,2" />
@@ -187,11 +195,11 @@
                             </StackPanel>
                             <WrapPanel Margin="0,8,0,0">
                                 <Button Content="Con_firm (PI)" Style="{StaticResource Action}" Command="{Binding ConfirmCommand}"
-                                        Visibility="{Binding CanConfirm, Mode=OneWay, Converter={StaticResource Visible}}" />
-                                <Button Content="_Approve (RO)" Style="{StaticResource Action}" Command="{Binding ApproveCommand}"
-                                        Visibility="{Binding CanApprove, Mode=OneWay, Converter={StaticResource Visible}}" />
-                                <Button Content="_Reject" Style="{StaticResource Action}" Command="{Binding RejectCommand}"
-                                        Visibility="{Binding CanReject, Mode=OneWay, Converter={StaticResource Visible}}" />
+                                        Visibility="{Binding CanConfirm, Mode=OneWay, Converter={StaticResource Visible}}" ui:Ui.Glyph="&#xE73E;"/>
+                                <Button Content="_Approve (RO)" Style="{StaticResource ActionPrimary}" Command="{Binding ApproveCommand}"
+                                        Visibility="{Binding CanApprove, Mode=OneWay, Converter={StaticResource Visible}}" ui:Ui.Glyph="&#xE73E;"/>
+                                <Button Content="_Reject" Style="{StaticResource ActionDanger}" Command="{Binding RejectCommand}"
+                                        Visibility="{Binding CanReject, Mode=OneWay, Converter={StaticResource Visible}}" ui:Ui.Glyph="&#xE711;"/>
                             </WrapPanel>
                             <r:MessageLine />
                             <Expander Header="Status history of the selected expense" Margin="0,8,0,0">
