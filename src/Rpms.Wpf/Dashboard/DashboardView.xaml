@@ -31,45 +31,299 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,2" />
         </Style>
+        <!-- ===== Filter card (SCR-08): shared look for the filter and export bars ===== -->
+        <SolidColorBrush x:Key="FilterBorderBrush" Color="#CBD5E1" />
+        <SolidColorBrush x:Key="JsonBrush" Color="#2563EB" />
+        <SolidColorBrush x:Key="XmlBrush" Color="#D97706" />
+        <SolidColorBrush x:Key="CsvBrush" Color="#16A34A" />
+        <SolidColorBrush x:Key="PdfBrush" Color="#E5484D" />
+        <SolidColorBrush x:Key="ReloadBrush" Color="#1D4ED8" />
+
+        <Style x:Key="FilterLabel" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="FilterComboBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource FilterBorderBrush}" />
+            <Setter Property="Padding" Value="10,0,30,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid x:Name="Root">
+                            <Border x:Name="Box" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8" SnapsToDevicePixels="True" />
+                            <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press" Background="Transparent"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent">
+                                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Margin="0,0,12,0" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False" Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Left" VerticalAlignment="Center"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
+                            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border MinWidth="{Binding ActualWidth, ElementName=Root}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,8"
+                                        Background="{StaticResource SurfaceBrush}"
+                                        BorderBrush="{StaticResource FilterBorderBrush}" BorderThickness="1"
+                                        CornerRadius="8" SnapsToDevicePixels="True">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.15" />
+                                    </Border.Effect>
+                                    <ScrollViewer Margin="0,4">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterDateTextBox" TargetType="DatePickerTextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePickerTextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterDatePicker" TargetType="DatePicker" BasedOn="{StaticResource {x:Type DatePicker}}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource FilterBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Grid x:Name="PART_Root">
+                            <Border x:Name="Box" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8" SnapsToDevicePixels="True" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="11,0,0,0"
+                                                   Style="{StaticResource FilterDateTextBox}" />
+                                <Button x:Name="PART_Button" Grid.Column="1" Width="36" Focusable="False"
+                                        Cursor="Hand" Background="Transparent" BorderThickness="0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent">
+                                                <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                            <Popup x:Name="PART_Popup" PlacementTarget="{Binding ElementName=Box}" Placement="Bottom"
+                                   StaysOpen="False" AllowsTransparency="True"
+                                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="Validation.HasError" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Root" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterCheckBox" TargetType="CheckBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="6,0,0,0" />
+            <Setter Property="Margin" Value="0,0,12,8" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <!-- Rounded (8) button with a tinted icon: the colour comes from Tag. -->
+        <Style x:Key="FilterButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="Glyph" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                           Text="{TemplateBinding ui:Ui.Glyph}" Foreground="{TemplateBinding Tag}"
+                                           Margin="0,1,8,0" VerticalAlignment="Center" />
+                                <ContentPresenter RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="ui:Ui.Glyph" Value="">
+                                <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ReloadButton" TargetType="Button" BasedOn="{StaticResource FilterButton}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="#EFF6FF" />
+            <Setter Property="Foreground" Value="#1D4ED8" />
+            <Setter Property="BorderBrush" Value="#BFDBFE" />
+            <Setter Property="Tag" Value="{StaticResource ReloadBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#DBEAFE" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#BFDBFE" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ExportButton" TargetType="Button" BasedOn="{StaticResource FilterButton}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource FilterBorderBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource TextMutedBrush}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AppBackgroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <DockPanel Margin="8">
         <r:MessageLine DockPanel.Dock="Bottom" />
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- Filters and export -->
-                <WrapPanel>
-                    <StackPanel Margin="0,0,8,6" Width="130">
-                        <Label Content="From" Padding="0,0,0,2" />
-                        <DatePicker x:Name="FromPicker" SelectedDate="{Binding FromDate, ValidatesOnNotifyDataErrors=True}" />
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10"
+                        Padding="16" Margin="0,0,0,10">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="8" ShadowDepth="1" Direction="270" Opacity="0.06" Color="#0F172A" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,12,8" Width="140">
+                                <Label Content="From" Style="{StaticResource FilterLabel}" />
+                                <DatePicker x:Name="FromPicker" Style="{StaticResource FilterDatePicker}"
+                                            SelectedDate="{Binding FromDate, ValidatesOnNotifyDataErrors=True}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8" Width="140">
+                                <Label Content="To" Style="{StaticResource FilterLabel}" />
+                                <DatePicker x:Name="ToPicker" Style="{StaticResource FilterDatePicker}"
+                                            SelectedDate="{Binding ToDate, ValidatesOnNotifyDataErrors=True}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8" Width="190">
+                                <Label Content="Unit" Style="{StaticResource FilterLabel}" />
+                                <ComboBox Style="{StaticResource FilterComboBox}" ItemsSource="{Binding Units, Mode=OneWay}"
+                                          SelectedItem="{Binding Unit}" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8" Width="190">
+                                <Label Content="Call" Style="{StaticResource FilterLabel}" />
+                                <ComboBox Style="{StaticResource FilterComboBox}" ItemsSource="{Binding Calls, Mode=OneWay}"
+                                          SelectedItem="{Binding Call}" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8" Width="190">
+                                <Label Content="Research field" Style="{StaticResource FilterLabel}" />
+                                <ComboBox Style="{StaticResource FilterComboBox}" ItemsSource="{Binding Fields, Mode=OneWay}"
+                                          SelectedItem="{Binding Field}" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <CheckBox Content="Draft / cancelled column" Style="{StaticResource FilterCheckBox}"
+                                      IsChecked="{Binding IncludeDraftCancelled}" />
+                            <Button Content="_Reload" Style="{StaticResource ReloadButton}"
+                                    Command="{Binding RefreshCommand}" ui:Ui.Glyph="&#xE72C;"/>
+                        </WrapPanel>
+
+                        <Border Height="1" Background="#F1F5F9" Margin="0,6,0,12" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Export" FontWeight="SemiBold" Foreground="#64748B"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <Button Content="JSON" Style="{StaticResource ExportButton}" Tag="{StaticResource JsonBrush}"
+                                    Command="{Binding ExportCommand}" CommandParameter="json" ui:Ui.Glyph="&#xE8A5;"/>
+                            <Button Content="XML" Style="{StaticResource ExportButton}" Tag="{StaticResource XmlBrush}"
+                                    Command="{Binding ExportCommand}" CommandParameter="xml" ui:Ui.Glyph="&#xE8A5;"/>
+                            <Button Content="CSV" Style="{StaticResource ExportButton}" Tag="{StaticResource CsvBrush}"
+                                    Command="{Binding ExportCommand}" CommandParameter="csv" ui:Ui.Glyph="&#xE8A5;"/>
+                            <Button Content="PDF" Style="{StaticResource ExportButton}" Tag="{StaticResource PdfBrush}"
+                                    Command="{Binding ExportCommand}" CommandParameter="pdf" ui:Ui.Glyph="&#xE8A5;"/>
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Margin="0,0,8,6" Width="130">
-                        <Label Content="To" Padding="0,0,0,2" />
-                        <DatePicker x:Name="ToPicker" SelectedDate="{Binding ToDate, ValidatesOnNotifyDataErrors=True}" />
-                    </StackPanel>
-                    <StackPanel Margin="0,0,8,6" Width="190">
-                        <Label Content="Unit" Padding="0,0,0,2" />
-                        <ComboBox ItemsSource="{Binding Units, Mode=OneWay}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" />
-                    </StackPanel>
-                    <StackPanel Margin="0,0,8,6" Width="190">
-                        <Label Content="Call" Padding="0,0,0,2" />
-                        <ComboBox ItemsSource="{Binding Calls, Mode=OneWay}" SelectedItem="{Binding Call}" DisplayMemberPath="Label" />
-                    </StackPanel>
-                    <StackPanel Margin="0,0,8,6" Width="190">
-                        <Label Content="Research field" Padding="0,0,0,2" />
-                        <ComboBox ItemsSource="{Binding Fields, Mode=OneWay}" SelectedItem="{Binding Field}" DisplayMemberPath="Label" />
-                    </StackPanel>
-                    <CheckBox Content="Draft / cancelled column" VerticalAlignment="Bottom" Margin="0,0,12,10"
-                              IsChecked="{Binding IncludeDraftCancelled}" />
-                    <Button Content="_Reload" Padding="14,4" Margin="0,0,16,6" VerticalAlignment="Bottom"
-                            Command="{Binding RefreshCommand}" ui:Ui.Glyph="&#xE72C;"/>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
-                        <TextBlock Text="Export" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="Gray" />
-                        <Button Content="JSON" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="json" ui:Ui.Glyph="&#xE8A5;"/>
-                        <Button Content="XML" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="xml" ui:Ui.Glyph="&#xE8A5;"/>
-                        <Button Content="CSV" Padding="10,4" Margin="0,0,4,0" Command="{Binding ExportCommand}" CommandParameter="csv" ui:Ui.Glyph="&#xE8A5;"/>
-                        <Button Content="PDF" Padding="10,4" Command="{Binding ExportCommand}" CommandParameter="pdf" ui:Ui.Glyph="&#xE8A5;"/>
-                    </StackPanel>
-                </WrapPanel>
+                </Border>
                 <TextBlock Style="{StaticResource FieldError}"
                            Text="{Binding ElementName=ToPicker, Path=(Validation.Errors)/ErrorContent}" />
                 <TextBlock Text="{Binding PeriodText, Mode=OneWay, StringFormat=Period: {0}}" Foreground="Gray" Margin="0,0,0,6" />
