@@ -90,12 +90,14 @@ public sealed class CallEditorHistoryTests
         var editor = Editor(api, "PUBLISHED");
         await editor.LoadHistoryAsync();
 
-        // The view is drawn without an Application object: the view smoke tests of other screens create that one.
+        // The view looks up the shared theme (PrimaryButton…) in the application resources, so the App must
+        // exist even when this test runs before the view smoke tests of the other screens.
         Exception? failure = null;
         var thread = new Thread(() =>
         {
             try
             {
+                EnsureApp();
                 var view = new CallEditorView { DataContext = editor };
                 var window = new Window { Content = view, Width = 1100, Height = 700 };
                 window.Show();
@@ -118,6 +120,15 @@ public sealed class CallEditorHistoryTests
         if (failure is not null)
         {
             throw new Exception("The SCR-02 history tab failed.", failure);
+        }
+    }
+
+    private static void EnsureApp()
+    {
+        if (Application.Current is null)
+        {
+            var app = new Rpms.Wpf.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            app.InitializeComponent();
         }
     }
 
