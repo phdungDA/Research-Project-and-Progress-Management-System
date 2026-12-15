@@ -18,8 +18,8 @@
                 <DockPanel Margin="10">
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Hint, Mode=OneWay}" Margin="0,0,0,6" />
                     <DockPanel DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,4">
-                        <Button DockPanel.Dock="Right" Content="Search" Padding="10,3" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
-                        <TextBox Padding="3" Margin="0,0,6,0" ToolTip="Search reviewers"
+                        <Button DockPanel.Dock="Right" Content="Search" Style="{StaticResource SearchButton}" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
+                        <TextBox Style="{StaticResource SearchBox}" Tag="Search reviewers..." Margin="0,0,6,0" ToolTip="Search reviewers"
                                  Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding SearchAllCommand}" />

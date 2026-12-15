@@ -14,7 +14,7 @@
 
         <DockPanel>
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                <TextBox Width="120" Padding="3" Margin="0,0,8,4" ToolTip="Code or title"
+                <TextBox Width="210" Style="{StaticResource SearchBox}" Tag="Search by code or title..." Margin="0,0,8,4" ToolTip="Code or title"
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding SearchCallsCommand}" />
@@ -24,8 +24,8 @@
                           SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
                 <TextBox Width="55" Padding="3" Margin="0,0,8,4" ToolTip="Fiscal year"
                          Text="{Binding FiscalYear, UpdateSourceTrigger=PropertyChanged}" />
-                <Button Content="Search" Padding="10,3" Margin="0,0,8,4" Command="{Binding SearchCallsCommand}" ui:Ui.Glyph="&#xE721;"/>
-                <Button Content="_New call" Padding="10,3" Margin="0,0,0,4" Command="{Binding NewCallCommand}"
+                <Button Content="Search" Style="{StaticResource SearchButton}" Margin="0,0,8,4" Command="{Binding SearchCallsCommand}" ui:Ui.Glyph="&#xE721;"/>
+                <Button Content="_New call" Height="36" Padding="12,0" Margin="0,0,0,4" Command="{Binding NewCallCommand}"
                         Visibility="{Binding CanCreate, Mode=OneWay, Converter={StaticResource Visible}}" ui:Ui.Glyph="&#xE710;" Style="{StaticResource PrimaryButton}"/>
             </WrapPanel>
 

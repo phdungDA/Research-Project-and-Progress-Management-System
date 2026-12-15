@@ -14,7 +14,7 @@
 
         <DockPanel>
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <TextBox x:Name="SearchBox" Width="140" Padding="3" Margin="0,0,8,4" ToolTip="Email or full name"
+                <TextBox x:Name="SearchBox" Width="210" Style="{StaticResource SearchBox}" Tag="Search by email or full name..." Margin="0,0,8,4" ToolTip="Email or full name"
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding SearchUsersCommand}" />
@@ -24,7 +24,7 @@
                           SelectedItem="{Binding RoleFilter}" DisplayMemberPath="Label" />
                 <ComboBox Width="105" Margin="0,0,8,4" ItemsSource="{Binding StatusFilters, Mode=OneWay}"
                           SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
-                <Button Content="_Search" Padding="12,3" Margin="0,0,0,4" Command="{Binding SearchUsersCommand}" ui:Ui.Glyph="&#xE721;"/>
+                <Button Content="_Search" Style="{StaticResource SearchButton}" Margin="0,0,0,4" Command="{Binding SearchUsersCommand}" ui:Ui.Glyph="&#xE721;"/>
             </WrapPanel>
 
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">

@@ -99,7 +99,7 @@
                     </Grid.RowDefinitions>
                     <DockPanel DataContext="{Binding List}">
                         <WrapPanel DockPanel.Dock="Top">
-                            <TextBox Width="150" Padding="3" Margin="0,0,6,4" ToolTip="Description or invoice reference"
+                            <TextBox Width="210" Style="{StaticResource SearchBox}" Tag="Search by description or invoice reference..." Margin="0,0,6,4" ToolTip="Description or invoice reference"
                                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding SearchAllCommand}" />
@@ -109,7 +109,7 @@
                                       SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" />
                             <ComboBox Width="130" Margin="0,0,6,4" ItemsSource="{Binding CategoryFilters, Mode=OneWay}"
                                       SelectedItem="{Binding CategoryFilter}" DisplayMemberPath="Label" />
-                            <Button Content="Search" Padding="10,3" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
+                            <Button Content="Search" Style="{StaticResource SearchButton}" Margin="0,0,0,4" Command="{Binding SearchAllCommand}" ui:Ui.Glyph="&#xE721;"/>
                         </WrapPanel>
                         <r:PagerBar DockPanel.Dock="Bottom" />
                         <DataGrid ItemsSource="{Binding Items, Mode=OneWay}" SelectedItem="{Binding Selected}"
