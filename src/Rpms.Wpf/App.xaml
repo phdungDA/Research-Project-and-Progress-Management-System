@@ -11,6 +11,10 @@
              xmlns:shell="clr-namespace:Rpms.Wpf.Shell"
              xmlns:users="clr-namespace:Rpms.Wpf.Users">
     <Application.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Theme/Theme.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <!-- ViewModel → View. Each module adds the templates of its own screens here. -->
         <DataTemplate DataType="{x:Type auth:LoginViewModel}">
             <auth:LoginView />
@@ -81,5 +85,6 @@
         <DataTemplate DataType="{x:Type shell:PlaceholderViewModel}">
             <shell:PlaceholderView />
         </DataTemplate>
+      </ResourceDictionary>
     </Application.Resources>
 </Application>
