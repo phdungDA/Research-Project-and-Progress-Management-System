@@ -1,0 +1,4730 @@
+{
+  "info": {
+    "name": "RPMS - Auth, Users, Calls, Proposals, XML, History",
+    "description": "Module A requests in workflow order, with assertions. Set baseUrl, adminEmail and adminPassword in an environment (never in this file); everything else is created by the run. Run the whole collection from the top.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5278"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "Admin signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"returns a bearer token\", () => { pm.expect(pm.response.json().tokenType).to.eql('Bearer'); });",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// New names and a new password for every run, so the collection can run again on the same database.",
+                  "const run = Date.now().toString(36).toUpperCase();",
+                  "pm.collectionVariables.set('run', run);",
+                  "pm.collectionVariables.set('testPassword', 'Aa1' + Math.random().toString(36).slice(2, 12) + run);",
+                  "for (const who of ['ro', 'pi', 'res', 'other', 'spare']) {",
+                  "  pm.collectionVariables.set(who + 'Email', `${who}-${run.toLowerCase()}@rpms.test`);",
+                  "}",
+                  "pm.collectionVariables.set('chauEmail', `chau-${run.toLowerCase()}@rpms.test`);",
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('openDate', day(-10));",
+                  "pm.collectionVariables.set('closeDate', day(90));",
+                  "pm.collectionVariables.set('fiscalYear', new Date().getFullYear());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"wrong-{{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"has ROLE_ADM\", () => { pm.expect(pm.response.json().roles).to.include('ROLE_ADM'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user without a token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Users",
+      "item": [
+        {
+          "name": "Admin creates ro",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{roEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_RO\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('roUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates pi",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{piEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_PI\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('piUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates res",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{resEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_RES\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('resUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates other",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_PI\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('otherUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates spare",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{spareEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_RES\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('spareUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{piEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"roles\": [\n    \"ROLE_PI\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users?search={{run}}&pageSize=10&sortBy=email",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"finds the 5 new accounts\", () => { pm.expect(pm.response.json().totalCount).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change roles",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/users/{{spareUserId}}/roles",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\n    \"ROLE_COM\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"has the new role only\", () => { pm.expect(pm.response.json().roles).to.eql(['ROLE_COM']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lock account",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/users/{{spareUserId}}/lock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is locked\", () => { pm.expect(pm.response.json().isLocked).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Locked account cannot sign in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{spareEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlock account",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/users/{{spareUserId}}/lock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locked\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ro signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{roEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('roToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "pi signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{piEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('piToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "res signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{resEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('resToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "other signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('otherToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "com signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{spareEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('comToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI cannot manage users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Setup: unit and researcher profiles (module B endpoints)",
+      "item": [
+        {
+          "name": "Create faculty",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/organisations",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"F-{{run}}\",\n  \"name\": \"Faculty {{run}}\",\n  \"orgType\": \"FACULTY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('orgId', pm.response.json().orgId);",
+                  "pm.collectionVariables.set('orgCode', pm.response.json().code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of pi",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orgId\": {{orgId}},\n  \"fullName\": \"Principal {{run}}\",\n  \"email\": \"{{piEmail}}\",\n  \"userId\": {{piUserId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('piResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of res",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orgId\": {{orgId}},\n  \"fullName\": \"Member {{run}}\",\n  \"email\": \"{{resEmail}}\",\n  \"userId\": {{resUserId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('resResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of other",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orgId\": {{orgId}},\n  \"fullName\": \"Other {{run}}\",\n  \"email\": \"{{otherEmail}}\",\n  \"userId\": {{otherUserId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('otherResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of chau",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orgId\": {{orgId}},\n  \"fullName\": \"Third {{run}}\",\n  \"email\": \"{{chauEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('chauResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Calls (SCR-02)",
+      "item": [
+        {
+          "name": "Create call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CALL-{{run}}\",\n  \"title\": \"Postman call {{run}}\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"starts as DRAFT\", () => { pm.expect(pm.response.json().status).to.eql('DRAFT'); });",
+                  "pm.collectionVariables.set('callId', pm.response.json().callId);",
+                  "pm.collectionVariables.set('callCode', pm.response.json().code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate call code",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CALL-{{run}}\",\n  \"title\": \"Postman call {{run}}\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI cannot create a call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CALL-{{run}}\",\n  \"title\": \"Postman call {{run}}\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a second draft call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DEL-{{run}}\",\n  \"title\": \"Postman call {{run}}\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('draftCallId', pm.response.json().callId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the draft call",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/calls/{{draftCallId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update call",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CALL-{{run}}\",\n  \"title\": \"Postman call {{run}} (updated)\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criteria that sum to 90",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/criteria",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criteria\": [\n    {\n      \"name\": \"Scientific merit\",\n      \"weightPercent\": 40,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Feasibility\",\n      \"weightPercent\": 35,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Budget\",\n      \"weightPercent\": 15,\n      \"maxScore\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish with weights not 100 (BR-06)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/publish",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_CRITERION_WEIGHT_SUM', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_CRITERION_WEIGHT_SUM'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criteria that sum to 100",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/criteria",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criteria\": [\n    {\n      \"name\": \"Scientific merit\",\n      \"weightPercent\": 40,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Feasibility\",\n      \"weightPercent\": 35,\n      \"maxScore\": 10\n    },\n    {\n      \"name\": \"Budget\",\n      \"weightPercent\": 25,\n      \"maxScore\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"weight total is 100\", () => { pm.expect(pm.response.json().weightTotal).to.eql(100); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researchers by role",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/researchers?orgId={{orgId}}&role=ROLE_PI",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('only the accounts holding ROLE_PI', () => {",
+                  "  const ids = pm.response.json().items.map(r => r.userId).sort((a, b) => a - b);",
+                  "  const expected = [Number(pm.collectionVariables.get('piUserId')), Number(pm.collectionVariables.get('otherUserId'))].sort((a, b) => a - b);",
+                  "  pm.expect(ids).to.eql(expected);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown role",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/researchers?role=ROLE_X",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION on role', () => { const b = pm.response.json(); pm.expect(b.errorCode).to.eql('ERR_VALIDATION'); pm.expect(b.errors).to.have.property('role'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set committee",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/committee",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\n    {{spareUserId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish call",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/publish",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is PUBLISHED\", () => { pm.expect(pm.response.json().status).to.eql('PUBLISHED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Published call cannot be edited",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CALL-{{run}}\",\n  \"title\": \"Postman call {{run}}\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"openDate\": \"{{openDate}}\",\n  \"closeDate\": \"{{closeDate}}\",\n  \"maxBudget\": 500000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List calls",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/calls?status=PUBLISHED&search={{run}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"finds the call\", () => { pm.expect(pm.response.json().totalCount).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Call detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{comToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Proposals (SCR-03)",
+      "item": [
+        {
+          "name": "PI creates a proposal over the call budget",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman proposal {{run}}\",\n  \"researchField\": \"ENGINEERING_TECHNOLOGY\",\n  \"durationMonths\": 12,\n  \"budgetItems\": [\n    {\n      \"category\": \"EQUIPMENT\",\n      \"amount\": 600000000\n    }\n  ],\n  \"keywords\": [\n    \"testing\",\n    \"api\",\n    \"postman\"\n  ],\n  \"milestones\": [\n    {\n      \"code\": \"M1\",\n      \"title\": \"First results\",\n      \"targetMonth\": 6\n    }\n  ],\n  \"callId\": {{callId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('proposalId', pm.response.json().proposalId);",
+                  "pm.collectionVariables.set('rowVersion', pm.response.json().rowVersion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add a member",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/members",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"members\": [\n    {\n      \"researcherId\": {{piResearcherId}},\n      \"isPi\": true\n    },\n    {\n      \"researcherId\": {{resResearcherId}},\n      \"isPi\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rowVersion', pm.response.json().rowVersion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit over budget (BR-03)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_BUDGET_EXCEEDED', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_BUDGET_EXCEEDED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the proposal",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rowVersion', pm.response.json().rowVersion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update the proposal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman proposal {{run}}\",\n  \"researchField\": \"ENGINEERING_TECHNOLOGY\",\n  \"durationMonths\": 12,\n  \"budgetItems\": [\n    {\n      \"category\": \"EQUIPMENT\",\n      \"amount\": 400000000\n    }\n  ],\n  \"keywords\": [\n    \"testing\",\n    \"api\",\n    \"postman\"\n  ],\n  \"milestones\": [\n    {\n      \"code\": \"M1\",\n      \"title\": \"First results\",\n      \"targetMonth\": 6\n    }\n  ],\n  \"rowVersion\": \"{{rowVersion}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"budget is the sum of the items\", () => { pm.expect(pm.response.json().requestedBudget).to.eql(400000000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A member who is not the PI cannot submit",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another PI cannot read it",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));",
+                  "pm.test('ERR_FORBIDDEN_RESOURCE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_FORBIDDEN_RESOURCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is SUBMITTED\", () => { pm.expect(pm.response.json().status).to.eql('SUBMITTED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A submitted proposal cannot be edited",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman proposal {{run}}\",\n  \"researchField\": \"ENGINEERING_TECHNOLOGY\",\n  \"durationMonths\": 12,\n  \"budgetItems\": [\n    {\n      \"category\": \"EQUIPMENT\",\n      \"amount\": 400000000\n    }\n  ],\n  \"keywords\": [\n    \"testing\",\n    \"api\",\n    \"postman\"\n  ],\n  \"milestones\": [\n    {\n      \"code\": \"M1\",\n      \"title\": \"First results\",\n      \"targetMonth\": 6\n    }\n  ],\n  \"rowVersion\": \"{{rowVersion}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List proposals of the call",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals?callId={{callId}}&sortBy=title",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"has 1 proposal\", () => { pm.expect(pm.response.json().totalCount).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/cancel",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is CANCELLED\", () => { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create another draft",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman proposal {{run}}\",\n  \"researchField\": \"ENGINEERING_TECHNOLOGY\",\n  \"durationMonths\": 12,\n  \"budgetItems\": [\n    {\n      \"category\": \"EQUIPMENT\",\n      \"amount\": 100000000\n    }\n  ],\n  \"keywords\": [\n    \"testing\",\n    \"api\",\n    \"postman\"\n  ],\n  \"milestones\": [\n    {\n      \"code\": \"M1\",\n      \"title\": \"First results\",\n      \"targetMonth\": 6\n    }\n  ],\n  \"callId\": {{callId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('draftProposalId', pm.response.json().proposalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the draft",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/proposals/{{draftProposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted proposal is gone",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals/{{draftProposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('ERR_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 XML import and export (SCR-03, TC-15, TC-16)",
+      "item": [
+        {
+          "name": "Import the valid sample",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/import-xml",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=rpmsPostmanBoundary"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "--rpmsPostmanBoundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"proposal.xml\"\r\nContent-Type: application/xml\r\n\r\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- VALID sample: 1 PI + 2 Co-Is, Duration 18 months, Budget 450,000,000.00 VND, 4 Keywords, 3 Milestones -->\n<ResearchProposal xmlns=\"http://rpms.edu.vn/schema/proposal\" callCode=\"{{callCode}}\">\n  <Title>Deep learning for surface defect detection on production lines</Title>\n  <Field>ENGINEERING_TECHNOLOGY</Field>\n  <Investigators>\n    <PrincipalInvestigator>\n      <FullName>Nguyễn Văn An</FullName>\n      <Email>{{piEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </PrincipalInvestigator>\n    <CoInvestigator>\n      <FullName>Trần Thị Bình</FullName>\n      <Email>{{resEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </CoInvestigator>\n    <CoInvestigator>\n      <FullName>Lê Minh Châu</FullName>\n      <Email>{{chauEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </CoInvestigator>\n  </Investigators>\n  <Duration>18</Duration>\n  <Budget currency=\"VND\">\n    <TotalAmount>450000000.00</TotalAmount>\n    <Item>\n      <Category>PERSONNEL</Category>\n      <Amount>250000000.00</Amount>\n    </Item>\n    <Item>\n      <Category>EQUIPMENT</Category>\n      <Amount>150000000.00</Amount>\n    </Item>\n    <Item>\n      <Category>PUBLICATION</Category>\n      <Amount>50000000.00</Amount>\n    </Item>\n  </Budget>\n  <Keywords>\n    <Keyword>deep learning</Keyword>\n    <Keyword>computer vision</Keyword>\n    <Keyword>defect detection</Keyword>\n    <Keyword>smart manufacturing</Keyword>\n  </Keywords>\n  <Milestones>\n    <Milestone>\n      <Code>M1</Code>\n      <Title>Image dataset collection and labelling</Title>\n      <TargetMonth>6</TargetMonth>\n    </Milestone>\n    <Milestone>\n      <Code>M2</Code>\n      <Title>Model training and evaluation</Title>\n      <TargetMonth>12</TargetMonth>\n    </Milestone>\n    <Milestone>\n      <Code>M3</Code>\n      <Title>Pilot deployment and final report</Title>\n      <TargetMonth>18</TargetMonth>\n    </Milestone>\n  </Milestones>\n</ResearchProposal>\n\r\n--rpmsPostmanBoundary--\r\n"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"has the 3 investigators\", () => { pm.expect(pm.response.json().members.length).to.eql(3); });",
+                  "pm.collectionVariables.set('importedId', pm.response.json().proposalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export it",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals/{{importedId}}/export-xml",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is XML of this call\", () => { pm.expect(pm.response.text()).to.include('callCode=\"{{callCode}}\"'.replace('{{callCode}}', pm.collectionVariables.get('callCode'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another PI cannot export it",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/proposals/{{importedId}}/export-xml",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import without a PI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/import-xml",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=rpmsPostmanBoundary"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "--rpmsPostmanBoundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"proposal.xml\"\r\nContent-Type: application/xml\r\n\r\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- INVALID sample #1: PrincipalInvestigator missing (violates BR-02, XSD minOccurs=\"1\") -->\n<ResearchProposal xmlns=\"http://rpms.edu.vn/schema/proposal\" callCode=\"{{callCode}}\">\n  <Title>Deep learning for surface defect detection on production lines</Title>\n  <Field>ENGINEERING_TECHNOLOGY</Field>\n  <Investigators>\n    <CoInvestigator>\n      <FullName>Trần Thị Bình</FullName>\n      <Email>{{resEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </CoInvestigator>\n    <CoInvestigator>\n      <FullName>Lê Minh Châu</FullName>\n      <Email>{{chauEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </CoInvestigator>\n  </Investigators>\n  <Duration>18</Duration>\n  <Budget currency=\"VND\">\n    <TotalAmount>450000000.00</TotalAmount>\n    <Item>\n      <Category>PERSONNEL</Category>\n      <Amount>450000000.00</Amount>\n    </Item>\n  </Budget>\n  <Keywords>\n    <Keyword>deep learning</Keyword>\n    <Keyword>computer vision</Keyword>\n    <Keyword>defect detection</Keyword>\n  </Keywords>\n  <Milestones>\n    <Milestone>\n      <Code>M1</Code>\n      <Title>Image dataset collection and labelling</Title>\n      <TargetMonth>6</TargetMonth>\n    </Milestone>\n  </Milestones>\n</ResearchProposal>\n\r\n--rpmsPostmanBoundary--\r\n"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_XML_SCHEMA_INVALID', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_XML_SCHEMA_INVALID'));",
+                  "pm.test(\"reports 1 error with line and column\", () => { const e = pm.response.json().errors; pm.expect(e.length).to.eql(1); pm.expect(e[0].line > 0 && e[0].column > 0).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import with wrong data types",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/import-xml",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=rpmsPostmanBoundary"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "--rpmsPostmanBoundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"proposal.xml\"\r\nContent-Type: application/xml\r\n\r\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- INVALID sample #2: Duration=-5 (xs:positiveInteger), TotalAmount='abc' (xs:decimal), only 1 Keyword (minOccurs=\"3\") -->\n<ResearchProposal xmlns=\"http://rpms.edu.vn/schema/proposal\" callCode=\"{{callCode}}\">\n  <Title>Deep learning for surface defect detection on production lines</Title>\n  <Field>ENGINEERING_TECHNOLOGY</Field>\n  <Investigators>\n    <PrincipalInvestigator>\n      <FullName>Nguyễn Văn An</FullName>\n      <Email>{{piEmail}}</Email>\n      <OrganisationCode>{{orgCode}}</OrganisationCode>\n    </PrincipalInvestigator>\n  </Investigators>\n  <Duration>-5</Duration>\n  <Budget currency=\"VND\">\n    <TotalAmount>abc</TotalAmount>\n    <Item>\n      <Category>PERSONNEL</Category>\n      <Amount>450000000.00</Amount>\n    </Item>\n  </Budget>\n  <Keywords>\n    <Keyword>deep learning</Keyword>\n  </Keywords>\n  <Milestones>\n    <Milestone>\n      <Code>M1</Code>\n      <Title>Image dataset collection and labelling</Title>\n      <TargetMonth>6</TargetMonth>\n    </Milestone>\n  </Milestones>\n</ResearchProposal>\n\r\n--rpmsPostmanBoundary--\r\n"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_XML_SCHEMA_INVALID', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_XML_SCHEMA_INVALID'));",
+                  "pm.test(\"reports 3 errors\", () => { pm.expect(pm.response.json().errors.length).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Status history",
+      "item": [
+        {
+          "name": "History of the proposal",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=PROPOSAL&entityId={{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"DRAFT, SUBMITTED, CANCELLED in order\", () => { pm.expect(pm.response.json().items.map((x) => x.toStatus)).to.eql(['DRAFT', 'SUBMITTED', 'CANCELLED']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "History of the call, newest first",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=CALL&entityId={{callId}}&sortDir=desc",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"latest is PUBLISHED\", () => { pm.expect(pm.response.json().items[0].toStatus).to.eql('PUBLISHED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another PI cannot read the history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=PROPOSAL&entityId={{proposalId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));",
+                  "pm.test('ERR_FORBIDDEN_RESOURCE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_FORBIDDEN_RESOURCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown record",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=PROPOSAL&entityId=999999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('ERR_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown entity type",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=BUDGET&entityId=1",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Close the call",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/calls/{{callId}}/close",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"is CLOSED\", () => { pm.expect(pm.response.json().status).to.eql('CLOSED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Expenses (module C, SCR-07)",
+      "item": [
+        {
+          "name": "Create the reviewers' faculty",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/organisations",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"EXPREV-{{run}}\", \"name\": \"Reviewer faculty {{run}}\", \"orgType\": \"FACULTY\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expOrgId', pm.response.json().orgId);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('expStartDate', day(-60));",
+                  "pm.collectionVariables.set('expDate', day(-5));",
+                  "pm.collectionVariables.set('expFutureDate', day(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev1-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\", \"roles\": [\"ROLE_REV\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev1-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rev1ExpToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orgId\": {{expOrgId}}, \"fullName\": \"Expense rev1 {{run}}\", \"email\": \"exprev1-{{run}}@rpms.test\", \"userId\": {{rev1ExpUserId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register exp rev1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"researcherId\": {{rev1ExpResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev1ExpId', pm.response.json().reviewerId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev2-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\", \"roles\": [\"ROLE_REV\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 signs in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"exprev2-{{run}}@rpms.test\", \"password\": \"{{testPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rev2ExpToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher profile of exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/researchers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orgId\": {{expOrgId}}, \"fullName\": \"Expense rev2 {{run}}\", \"email\": \"exprev2-{{run}}@rpms.test\", \"userId\": {{rev2ExpUserId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpResearcherId', pm.response.json().researcherId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register exp rev2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"researcherId\": {{rev2ExpResearcherId}}, \"maxQuota\": 5, \"expertiseAreas\": \"Testing\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rev2ExpId', pm.response.json().reviewerId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create the expense call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/calls",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"EXP-{{run}}\", \"title\": \"Expense call {{run}}\", \"fiscalYear\": {{fiscalYear}}, \"openDate\": \"{{openDate}}\", \"closeDate\": \"{{closeDate}}\", \"maxBudget\": 500000000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expCallId', pm.response.json().callId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criteria of the expense call",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/criteria",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"criteria\": [{\"name\": \"Merit\", \"weightPercent\": 100, \"maxScore\": 10}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Committee of the expense call",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/committee",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userIds\": [{{spareUserId}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish the expense call",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/calls/{{expCallId}}/publish",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI creates the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"callId\": {{expCallId}}, \"title\": \"Postman expense proposal {{run}}\", \"researchField\": \"ENGINEERING_TECHNOLOGY\", \"durationMonths\": 12, \"budgetItems\": [{\"category\": \"PERSONNEL\", \"amount\": 60000000}, {\"category\": \"EQUIPMENT\", \"amount\": 40000000}], \"keywords\": [\"alpha\", \"beta\", \"gamma\"], \"milestones\": [{\"code\": \"M1\", \"title\": \"Report\", \"targetMonth\": 6}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expProposalId', pm.response.json().proposalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add the member to the expense proposal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/members",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"members\": [{\"researcherId\": {{piResearcherId}}, \"isPi\": true}, {\"researcherId\": {{resResearcherId}}, \"isPi\": false}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is SUBMITTED', () => pm.expect(pm.response.json().status).to.eql('SUBMITTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign the exp reviewers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/reviewers",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reviewerIds\": [{{rev1ExpId}}, {{rev2ExpId}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const of = (id) => pm.response.json().find(r => r.reviewerId == pm.collectionVariables.get(id)).reviewId;",
+                  "pm.collectionVariables.set('rev1ExpReviewId', of('rev1ExpId'));",
+                  "pm.collectionVariables.set('rev2ExpReviewId', of('rev2ExpId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 confirms no COI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/accept",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 reads the criteria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expCriterionId', pm.response.json().criteria[0].criterionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 saves scores",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/scores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scores\": [{\"criterionId\": {{expCriterionId}}, \"score\": 8}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev1 submits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev1ExpReviewId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 confirms no COI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/accept",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 reads the criteria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expCriterionId', pm.response.json().criteria[0].criterionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 saves scores",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/scores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scores\": [{\"criterionId\": {{expCriterionId}}, \"score\": 8}], \"comments\": \"Postman test comment\", \"recommendation\": \"FUND\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "exp rev2 submits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{rev2ExpReviewId}}/submit",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev2ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Committee approves the expense proposal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/proposals/{{expProposalId}}/decisions",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{comToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"APPROVED\", \"rationale\": \"Postman test\", \"approvedBudget\": 100000000, \"startDate\": \"{{expStartDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('expProjectId', pm.response.json().projectId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Budget lines of the project",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/budgets",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('expBudgetId', pm.response.json().lines.find(l => l.category === 'PERSONNEL').budgetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member claims an expense",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Field work\", \"amount\": 10000000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('is PENDING_PI', () => pm.expect(pm.response.json().status).to.eql('PENDING_PI'));",
+                  "pm.collectionVariables.set('expenseId', pm.response.json().expenseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI claims an expense",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Assistant salary\", \"amount\": 55000000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('is PENDING_RO', () => pm.expect(pm.response.json().status).to.eql('PENDING_RO'));",
+                  "pm.collectionVariables.set('bigExpenseId', pm.response.json().expenseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expense date in the future (TC-28)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Too early\", \"amount\": 1000, \"expenseDate\": \"{{expFutureDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_INVALID_DATE_RANGE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_DATE_RANGE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expense with no amount",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Nothing\", \"amount\": 0, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another PI cannot claim",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"budgetId\": {{expBudgetId}}, \"description\": \"Not mine\", \"amount\": 1000, \"expenseDate\": \"{{expDate}}\", \"invoiceRef\": \"INV-{{run}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));",
+                  "pm.test('ERR_FORBIDDEN_RESOURCE', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_FORBIDDEN_RESOURCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office cannot approve before the PI confirms",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot confirm",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/confirm",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PI confirms",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/confirm",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is PENDING_RO', () => pm.expect(pm.response.json().status).to.eql('PENDING_RO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office approves",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is APPROVED', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approving above the budget line (TC-13)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('ERR_BUDGET_EXCEEDED', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_BUDGET_EXCEEDED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office rejects it",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/reject",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Over the personnel line\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('is REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A rejected expense cannot be approved",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/expenses/{{bigExpenseId}}/approve",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('ERR_INVALID_STATE_TRANSITION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_INVALID_STATE_TRANSITION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the expenses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses?sortBy=amount&sortDir=desc",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('2 expenses, largest first', () => { const b = pm.response.json(); pm.expect(b.totalCount).to.eql(2); pm.expect(b.items[0].amount).to.eql(55000000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spending shows in the budget",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/budgets",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('spent', () => pm.expect(pm.response.json().spentTotal).to.eql(10000000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviewer cannot view expenses (TC-18)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}/expenses",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "History of the expense",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/history?entityType=EXPENSE&entityId={{expenseId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('3 rows', () => pm.expect(pm.response.json().totalCount).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Reports (module C, SCR-08)",
+      "item": [
+        {
+          "name": "Project of the reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{expProjectId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('repOrgId', pm.response.json().project.orgId);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('repFrom', day(-365));",
+                  "pm.collectionVariables.set('repTo', day(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Office reads the aggregate (7 indicators)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('filters echo the query', () => { pm.expect(r.filters.orgId).to.eql(Number(pm.collectionVariables.get('repOrgId'))); pm.expect(r.filters.from).to.eql(pm.collectionVariables.get('repFrom')); });",
+                  "pm.test('proposal volume', () => pm.expect(r.kpis.proposalVolume).to.eql(1));",
+                  "pm.test('approval rate 100 (1 approved, 0 rejected)', () => pm.expect(r.kpis.approvalRate).to.eql(100));",
+                  "pm.test('one active project', () => pm.expect(r.kpis.activeProjects).to.eql(1));",
+                  "pm.test('utilisation = 10M approved / 100M planned (TC-17)', () => pm.expect(r.kpis.budgetUtilisation).to.eql(10));",
+                  "pm.test('no due milestone: completion is null, nothing overdue', () => { pm.expect(r.kpis.milestoneCompletion).to.eql(null); pm.expect(r.kpis.overdueMilestones).to.eql(0); });",
+                  "pm.test('table row and grand total agree', () => { pm.expect(r.byOrganisation.length).to.eql(1); pm.expect(r.total.orgCode).to.eql('TOTAL'); pm.expect(r.total.actual).to.eql(r.byOrganisation[0].actual); pm.expect(r.total.actual).to.eql(10000000); });",
+                  "pm.test('planned vs actual by category', () => { const p = r.plannedVsActual.find(c => c.category === 'PERSONNEL'); pm.expect(p.planned).to.be.above(0); pm.expect(r.plannedVsActual.reduce((s, c) => s + c.actual, 0)).to.eql(10000000); });",
+                  "pm.test('monthly series sums to the actual', () => pm.expect(r.monthlyExpenditure.reduce((s, m) => s + m.actual, 0)).to.eql(10000000));",
+                  "pm.test('chart data for the stacked bar and the donut', () => { pm.expect(r.proposalsByStatus[0].status).to.eql('APPROVED'); pm.expect(r.decisionOutcomes[0]).to.eql({ outcome: 'APPROVED', count: 1 }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zero denominators return null",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&callId=999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const k = pm.response.json().kpis;",
+                  "pm.test('counts are 0', () => { pm.expect(k.proposalVolume).to.eql(0); pm.expect(k.activeProjects).to.eql(0); pm.expect(k.overdueMilestones).to.eql(0); });",
+                  "pm.test('ratios are null', () => { pm.expect(k.approvalRate).to.eql(null); pm.expect(k.budgetUtilisation).to.eql(null); pm.expect(k.milestoneCompletion).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another research field filters the project out",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&researchField=HUMANITIES",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('no active project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The call and field filters keep the project in",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&callId={{expCallId}}&researchField=ENGINEERING_TECHNOLOGY",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('one active project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The committee reads the aggregate",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{comToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('system-wide', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin reads the aggregate",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The PI sees the project they belong to",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{piToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('own project', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A PI of another project sees nothing of it",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('outside the scope', () => pm.expect(pm.response.json().kpis.activeProjects).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "To before from",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from=2025-05-01&to=2025-04-01",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown research field",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?researchField=MAGIC",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown unit",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?orgId=999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('ERR_NOT_FOUND', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher cannot read reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviewer cannot read reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reports without a token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/aggregate?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: active projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('the project', () => { pm.expect(p.totalCount).to.eql(1); pm.expect(p.items[0].kind).to.eql('PROJECT'); pm.expect(p.items[0].id).to.eql(Number(pm.collectionVariables.get('expProjectId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: approved spending",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=budgetUtilisation&category=PERSONNEL",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('EXPENSE rows, all APPROVED', () => { pm.expect(p.items.length).to.be.above(0); p.items.forEach(r => { pm.expect(r.kind).to.eql('EXPENSE'); pm.expect(r.status).to.eql('APPROVED'); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: proposals by status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=proposalVolume&status=APPROVED",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('PROPOSAL rows', () => { const p = pm.response.json(); pm.expect(p.totalCount).to.eql(1); pm.expect(p.items[0].kind).to.eql('PROPOSAL'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: unknown metric",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=nothing",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: the PI of another project gets nothing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty', () => pm.expect(pm.response.json().totalCount).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drill-down: reviewer is refused",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/drilldown?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&metric=activeProjects",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rev1ExpToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export json",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=json",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('json attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.json'); });",
+                  "pm.test('same indicators as the aggregate', () => pm.expect(pm.response.json().kpis.proposalVolume).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export xml",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=xml",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('xml attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xml'); });",
+                  "pm.test('report root with kpis', () => { const t = pm.response.text(); pm.expect(t).to.include('<report>'); pm.expect(t).to.include('<proposalVolume>1</proposalVolume>'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=csv",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('csv attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.csv'); });",
+                  "pm.test('indicators and TOTAL row', () => { const t = pm.response.text(); pm.expect(t).to.include('proposalVolume,1'); pm.expect(t).to.include('budgetUtilisation,10'); pm.expect(t).to.include('TOTAL,'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export pdf",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=pdf",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('pdf attachment', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.pdf'); });",
+                  "pm.test('is a PDF file', () => pm.expect(pm.response.text().startsWith('%PDF-')).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export in an unknown format",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=docx",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{roToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('ERR_VALIDATION', () => pm.expect(pm.response.json().errorCode).to.eql('ERR_VALIDATION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Researcher cannot export",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/export?from={{repFrom}}&to={{repTo}}&orgId={{repOrgId}}&format=json",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

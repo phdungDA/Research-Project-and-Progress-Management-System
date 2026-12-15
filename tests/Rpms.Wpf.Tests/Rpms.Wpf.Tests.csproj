@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Rpms.Wpf targets net10.0-windows, so its ViewModel tests cannot live in Rpms.Tests (AGENTS.md section 3). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <UseWPF>true</UseWPF>
+    <!-- SkiaSharp.Views.WPF (a LiveCharts2 dependency) ships net8.0-windows10.0.19041, not net10.0-windows7.0, so NuGet uses its .NET Framework build. -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Rpms.Wpf\Rpms.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\Rpms.Contracts\Rpms.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

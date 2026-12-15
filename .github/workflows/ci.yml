@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # The solution contains the WPF project, which does not build on Linux runners.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Start LocalDB (integration tests)
+        run: sqllocaldb start MSSQLLocalDB
+
+      - name: Restore
+        run: dotnet restore RPMS.slnx
+
+      - name: Build
+        run: dotnet build RPMS.slnx --no-restore
+
+      - name: Test
+        run: dotnet test RPMS.slnx --no-build
+
+  # Runs the three Postman collections with Newman against an API started on the runner (LocalDB).
+  # The admin account is created from generated credentials that exist only for this job.
+  api-tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Start LocalDB
+        run: sqllocaldb start MSSQLLocalDB
+
+      - name: Build the API
+        run: dotnet build src/Rpms.Api -c Release
+
+      - name: Install Newman
+        run: npm install --global newman newman-reporter-htmlextra
+
+      - name: Start the API and run the Postman collections
+        shell: pwsh
+        run: |
+          $suffix = [guid]::NewGuid().ToString('N')
+          $adminPassword = "Aa1!$suffix"
+          Add-Content -Path $env:GITHUB_ENV -Value "RPMS_ADMIN_EMAIL=ci.admin@rpms.edu.vn"
+          Add-Content -Path $env:GITHUB_ENV -Value "RPMS_ADMIN_PASSWORD=$adminPassword"
+          Write-Output "::add-mask::$adminPassword"
+          $env:ASPNETCORE_ENVIRONMENT = 'Development'
+          $env:ASPNETCORE_URLS = 'http://127.0.0.1:5278'
+          $env:Jwt__SigningKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+          $env:SeedAdmin__Email = 'ci.admin@rpms.edu.vn'
+          $env:SeedAdmin__Password = $adminPassword
+          Start-Process dotnet -ArgumentList 'run --project src/Rpms.Api -c Release --no-build --no-launch-profile' -RedirectStandardOutput api.log -RedirectStandardError api.err.log
+          $ready = $false
+          for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
+            Start-Sleep -Seconds 2
+            try { $ready = (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode -eq 200 } catch { }
+          }
+          if (-not $ready) { Get-Content api.log, api.err.log; throw 'The API did not start.' }
+          # Newman stops at the first failing request (--bail), so the log ends where the problem is.
+          $env:RPMS_ADMIN_EMAIL = 'ci.admin@rpms.edu.vn'
+          $env:RPMS_ADMIN_PASSWORD = $adminPassword
+          New-Item -ItemType Directory -Force newman-report | Out-Null
+          $failed = $false
+          foreach ($name in 'RPMS', 'RPMS.master-data-peer-review', 'RPMS.milestones-budgets') {
+            newman run "tests/Rpms.Tests/api/$name.postman_collection.json" `
+              --working-dir tests/Rpms.Tests/api `
+              --environment tests/Rpms.Tests/api/RPMS.local.postman_environment.json `
+              --env-var "baseUrl=http://127.0.0.1:5278" --env-var "adminEmail=$env:RPMS_ADMIN_EMAIL" --env-var "adminPassword=$env:RPMS_ADMIN_PASSWORD" `
+              --bail `
+              --reporters 'cli,htmlextra,junit' `
+              --reporter-htmlextra-export "newman-report/$name.html" `
+              --reporter-junit-export "newman-report/$name.xml"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Show the API logs when the tests fail
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Process dotnet, Rpms.Api -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+          Write-Output '--- dotnet command lines'
+          Get-CimInstance Win32_Process -Filter "Name = 'dotnet.exe' OR Name = 'Rpms.Api.exe'" | Format-List ProcessId, ParentProcessId, CommandLine
+          Write-Output '--- recent crash events (Application log)'
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-30) } -MaxEvents 10 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message
+          Write-Output '--- listeners on 5278'
+          Get-NetTCPConnection -LocalPort 5278 -ErrorAction SilentlyContinue | Format-Table LocalAddress, LocalPort, State, OwningProcess
+          Write-Output '--- GET /swagger/index.html'
+          try { (Invoke-WebRequest -Uri 'http://127.0.0.1:5278/swagger/index.html' -UseBasicParsing).StatusCode } catch { $_.Exception.Message }
+          foreach ($f in 'api.log', 'api.err.log') { if (Test-Path $f) { Write-Output "--- $f (last 80 lines)"; Get-Content $f -Tail 80 } }
+
+      - name: Summarize the failed Postman tests
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem newman-report -Filter *.xml -ErrorAction SilentlyContinue) {
+            $xml = [xml](Get-Content $file.FullName -Raw)
+            foreach ($case in $xml.SelectNodes('//testcase[failure or error]')) {
+              $node = $case.SelectSingleNode('failure | error')
+              $text = ($node.message + ' ' + $node.InnerText) -replace '\s+', ' '
+              if ($text.Length -gt 300) { $text = $text.Substring(0, 300) }
+              Write-Output "::error title=$($file.BaseName)::$($case.name) => $text"
+            }
+          }
+
+      - name: Upload the Newman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: |
+            newman-report
+            api.log
+            api.err.log

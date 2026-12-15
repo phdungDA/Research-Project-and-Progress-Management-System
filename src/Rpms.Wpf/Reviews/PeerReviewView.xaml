@@ -1,0 +1,17 @@
+<UserControl x:Class="Rpms.Wpf.Reviews.PeerReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <TabControl Margin="4" SelectedIndex="{Binding StartTab, Mode=OneTime}">
+        <TabItem Header="Assign reviewers" Padding="10,3"
+                 Visibility="{Binding HasAssignment, Mode=OneTime, Converter={StaticResource Visible}}">
+            <ContentControl Content="{Binding Assignment, Mode=OneTime}" Focusable="False" />
+        </TabItem>
+        <TabItem Header="My reviews" Padding="10,3"
+                 Visibility="{Binding HasReviews, Mode=OneTime, Converter={StaticResource Visible}}">
+            <ContentControl Content="{Binding Reviews, Mode=OneTime}" Focusable="False" />
+        </TabItem>
+    </TabControl>
+</UserControl>
